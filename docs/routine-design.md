@@ -12,6 +12,8 @@ The routine runs every day at 8:00 JST and does the following, in order.
 4. Creates one issue per remaining article
 5. Creates one digest issue of the on-theme AWS What's New announcements
 
+Posts from X are planned as another source of candidates in step 2, fetched by the reader's Worker ([x-design.md](x-design.md)).
+
 The instruction registered in the routine is a single line. The actual steps live in [routine/prompt.md](../routine/prompt.md), so both the steps and the themes can be changed by editing files in this repository.
 
 ## Labels
