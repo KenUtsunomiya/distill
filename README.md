@@ -1,6 +1,6 @@
 # distill
 
-A daily Claude Code routine collects articles on work-related themes and delivers them as GitHub Issues. See [docs/distill-concept.md](docs/distill-concept.md) and [docs/routine-design.md](docs/routine-design.md).
+A daily Claude Code routine collects articles on work-related themes and delivers them as GitHub Issues. See [docs/distill-concept.md](docs/distill-concept.md) and [docs/routine-design.md](docs/routine-design.md). Collecting posts from X is designed in [docs/x-design.md](docs/x-design.md).
 
 ## Reader
 

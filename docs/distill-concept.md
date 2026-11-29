@@ -37,6 +37,7 @@ In order of importance. Build 1 first.
   - If I find that I need it after using the MVP, add it through the official API's search. Searching by theme needs only an app-only Bearer token, not OAuth user authentication
   - Rough cost: 5 themes × 20 posts × 30 days comes to about $15 a month. Keep it down by capping the number of results per search
   - Do not use unofficial services that scrape X data. They are a gray area under X's terms of service
+  - Decided on 2026-11-29 to add it, from a list of registered accounts rather than a search by theme. The Worker fetches the posts so the X token stays out of the cloud routine. See [x-design.md](x-design.md)
 - Collect broadly by theme, then pick the ones that interest me or that I think matter most
 
 ### Candidate themes
