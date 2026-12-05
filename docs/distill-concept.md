@@ -98,4 +98,4 @@ Themes are not limited to AI.
 - Runs every day at 8:00, including weekends and holidays
 - No fixed number of articles per day
 - For the AI conversations in 2, I copy the article link myself and talk in Claude Desktop or similar, at first
-  - From 2026-12-05, the "Claude で読む" link on each card of the reader opens a Claude conversation with the article already filled in, instead of copying the link ([reader design](reader-design.md#screens))
+  - From 2026-12-05, the "Read with Claude" link on each card of the reader opens a conversation in my Claude project with the article already filled in, instead of copying the link ([reader design](reader-design.md#screens))

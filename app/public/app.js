@@ -14,7 +14,7 @@ const empties = {
   done: "No articles read yet.",
 };
 
-const state = { view: "today", data: {}, theme: null };
+const state = { view: "today", data: {}, theme: null, claudeProject: null };
 
 const $ = (id) => document.getElementById(id);
 
@@ -183,14 +183,19 @@ function buttonsFor(card, el) {
 
 // Opens a new Claude conversation with the article's link already typed in,
 // so I do not have to copy the link by hand. Only http(s) URLs reach the card.
+// The conversation starts in my Claude project when the Worker gives its id.
 const CLAUDE_PROMPT = (card) =>
   `Please read this article and summarize its key points. Then I would like to deepen my understanding by asking questions.\n\nTitle: ${card.title}\nURL: ${card.url}`;
+
+function claudeBase() {
+  return state.claudeProject ? `https://claude.ai/project/${encodeURIComponent(state.claudeProject)}` : "https://claude.ai/new";
+}
 
 function claudeLink(card) {
   if (!card.url) return null;
   return h(
     "a",
-    { class: "claude-link", href: `https://claude.ai/new?q=${encodeURIComponent(CLAUDE_PROMPT(card))}`, target: "_blank", rel: "noopener noreferrer" },
+    { class: "claude-link", href: `${claudeBase()}?q=${encodeURIComponent(CLAUDE_PROMPT(card))}`, target: "_blank", rel: "noopener noreferrer" },
     "Read with Claude",
   );
 }
@@ -331,6 +336,7 @@ async function start() {
   try {
     const me = await call("/api/me");
     $("who-login").textContent = me.login;
+    state.claudeProject = me.claudeProject ?? null;
     $("who").hidden = false;
     $("tabs").hidden = false;
   } catch (e) {
