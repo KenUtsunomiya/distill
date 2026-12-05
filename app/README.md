@@ -40,19 +40,13 @@ A page for reading the article issues the routine delivers and marking them with
 
 5. Connect the repository in Cloudflare (Workers & Pages → the Worker → Settings → Builds): branch `main`, root directory `app`, no build command, deploy command `npx wrangler deploy`, build watch paths include `app/*` only, and builds for non-production branches off. A push to main that changes `app/` then deploys; other pushes build nothing. To deploy by hand instead, run `npm run deploy`.
 
-6. Optional: to open the "Read with Claude" link in a Claude project, put the project's id (the part after `/project/` in its URL) in Cloudflare. Without it, the link opens a new conversation outside any project:
-
-   ```bash
-   npx wrangler secret put CLAUDE_PROJECT_ID
-   ```
-
-The first five steps were done on 2026-11-22, and step 6 on 2026-12-05. The page runs at https://distill-reader.distill-reader.workers.dev.
+All five steps were done on 2026-11-22. The page runs at https://distill-reader.distill-reader.workers.dev.
 
 ## Local development
 
 ```bash
 npm install
-printf 'GITHUB_CLIENT_ID=...\nGITHUB_CLIENT_SECRET=...\nCLAUDE_PROJECT_ID=...\n' > .dev.vars
+printf 'GITHUB_CLIENT_ID=...\nGITHUB_CLIENT_SECRET=...\n' > .dev.vars
 npm run dev
 ```
 
