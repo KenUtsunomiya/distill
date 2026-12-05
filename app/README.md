@@ -38,7 +38,7 @@ A page for reading the article issues the routine delivers and marking them with
    npx wrangler secret put GITHUB_CLIENT_SECRET
    ```
 
-5. Connect the repository in Cloudflare (Workers & Pages → the Worker → Settings → Builds): branch `main`, root directory `app`, no build command, deploy command `npx wrangler deploy`. Every push to main then deploys. To deploy by hand instead, run `npm run deploy`.
+5. Connect the repository in Cloudflare (Workers & Pages → the Worker → Settings → Builds): branch `main`, root directory `app`, no build command, deploy command `npx wrangler deploy`, build watch paths include `app/*` only, and builds for non-production branches off. A push to main that changes `app/` then deploys; other pushes build nothing. To deploy by hand instead, run `npm run deploy`.
 
 6. Optional: to open the "Read with Claude" link in a Claude project, put the project's id (the part after `/project/` in its URL) in Cloudflare. Without it, the link opens a new conversation outside any project:
 
