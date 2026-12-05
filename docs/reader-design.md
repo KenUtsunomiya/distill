@@ -113,7 +113,7 @@ The same as the first version, plus sign-in.
 - `app/`: `wrangler.jsonc`, `src/worker.js` (the Worker) and `public/` (the page). Plain JavaScript, no framework. The only package is `wrangler`, as a development dependency
 - The local server (`app/server.mjs`) is removed
 - Local development: `npx wrangler dev` with a `.dev.vars` file for the client secret. `.dev.vars` is ignored by git
-- Deployment: Cloudflare Workers Builds, connected to this repository, deploys `app/` on every push to main. Cloudflare reads the repository through its own GitHub integration, so no Cloudflare token is stored on GitHub
+- Deployment: Cloudflare Workers Builds, connected to this repository, deploys `app/` when a push to main changes a file under `app/`. Pushes that change only other files, and pushes to other branches, build nothing. Cloudflare reads the repository through its own GitHub integration, so no Cloudflare token is stored on GitHub
 - Free plans of Workers and KV are enough
 
 ## Setup, done by hand once
@@ -122,7 +122,7 @@ The same as the first version, plus sign-in.
 2. Create the KV namespace (`npx wrangler kv namespace create SESSIONS`) and put its id in `wrangler.jsonc`
 3. Create the GitHub App with the settings above, install it on `distill`, and generate a client secret. Keep the secret in 1Password
 4. Put the client id in `wrangler.jsonc`, and the secret in Cloudflare with `npx wrangler secret put GITHUB_CLIENT_SECRET`
-5. Connect the repository in Workers Builds, with `app/` as the root directory
+5. Connect the repository in Workers Builds, with `app/` as the root directory, `app/*` as the only build watch path, and builds for non-production branches turned off
 6. Add the Worker's URL to the App's callback URLs
 
 ## Projects board
