@@ -99,6 +99,7 @@ The same as the first version, plus sign-in.
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
 - Each article is a card with its source, date, title (linked to the article), themes and summary. The AWS digest shows its announcements as links grouped by theme
+- Each article card has a "Claude で読む" link. It opens a new conversation on claude.ai with a request to summarize the article and its title and URL already typed in, through `https://claude.ai/new?q=<text>`, so I no longer copy the link by hand (2026-12-05). The text goes to claude.ai in the URL, but it is only the title and link of a public article. `?q=` is not a documented feature of claude.ai; if it stops working, the link still opens a new conversation. The AWS digest has no such link
 - Every button can be undone from the message that appears afterwards
 - Without a session, the page shows only the sign-in button. The header shows the signed-in login and a sign-out button
 - It can be added to a phone's home screen (a web app manifest and an icon)

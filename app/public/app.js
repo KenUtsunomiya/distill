@@ -180,6 +180,20 @@ function buttonsFor(card, el) {
   return [check(true)];
 }
 
+// Opens a new Claude conversation with the article's link already typed in,
+// so I do not have to copy the link by hand. Only http(s) URLs reach the card.
+const CLAUDE_PROMPT = (card) =>
+  `この記事を読んで、要点を日本語でまとめてください。そのあと、質問しながら内容の理解を深めたいです。\n\nタイトル: ${card.title}\nURL: ${card.url}`;
+
+function claudeLink(card) {
+  if (!card.url) return null;
+  return h(
+    "a",
+    { class: "claude-link", href: `https://claude.ai/new?q=${encodeURIComponent(CLAUDE_PROMPT(card))}`, target: "_blank", rel: "noopener noreferrer" },
+    "Claude で読む",
+  );
+}
+
 function articleCard(card) {
   let el;
   const date = formatDate(card.published) ?? formatDate(card.createdAt);
@@ -194,7 +208,7 @@ function articleCard(card) {
       "div",
       { class: "foot" },
       h("a", { class: "issue-link", href: card.issueUrl, target: "_blank", rel: "noopener noreferrer" }, `#${card.number}`),
-      h("div", { class: "actions" }, buttonsFor(card, () => el)),
+      h("div", { class: "actions" }, claudeLink(card), buttonsFor(card, () => el)),
     ),
   );
   return el;

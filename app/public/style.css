@@ -277,6 +277,18 @@ button { font: inherit; color: inherit; }
 
 .actions { align-items: center; }
 
+.claude-link {
+  border: 1px solid var(--faint);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  color: var(--accent-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.claude-link:hover { background: var(--chip); border-color: var(--chip); }
+
 .mark {
   width: 40px;
   height: 40px;
