@@ -100,7 +100,10 @@ The same as the first version, plus sign-in.
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
 - Each article is a card with its source, date, title (linked to the article), themes and summary. The AWS digest shows its announcements as links grouped by theme
-- Each article card has a "Read with Claude" link. It opens a new conversation on claude.ai with a request to summarize the article and its title and URL already typed in, through `?q=<text>`, so I no longer copy the link by hand (2026-12-05). The conversation opens in my Claude project (`https://claude.ai/project/<id>`) when `CLAUDE_PROJECT_ID` is set, and on `https://claude.ai/new` otherwise. The project id is kept out of the public repository: it is a Worker secret, and only `/api/me`, which needs a session, returns it. The text goes to claude.ai in the URL, but it is only the title and link of a public article. `?q=` is not a documented feature of claude.ai; if it stops working, the link still opens a new conversation. The AWS digest has no such link
+- Each article card has a "Read with Claude" link, so I no longer copy the article's link by hand (2026-12-05). The prompt asks Claude to summarize the article, with its title and URL
+  - When `CLAUDE_PROJECT_ID` is set, the link opens my Claude project (`https://claude.ai/project/<id>`). claude.ai ignores `?q=` on project pages, so clicking the link copies the prompt to the clipboard, and I paste it there. The project id is kept out of the public repository: it is a Worker secret, and only `/api/me`, which needs a session, returns it
+  - Otherwise the link opens `https://claude.ai/new?q=<prompt>`, which types the prompt in. `?q=` is not a documented feature of claude.ai; if it stops working, the link still opens a new conversation
+  - The prompt goes to claude.ai, but it is only the title and link of a public article. The AWS digest has no such link
 - Every button can be undone from the message that appears afterwards
 - Without a session, the page shows only the sign-in button. The header shows the signed-in login and a sign-out button
 - It can be added to a phone's home screen (a web app manifest and an icon)
