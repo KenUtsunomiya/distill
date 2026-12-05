@@ -120,7 +120,7 @@ async function callback(request, env) {
   const [state, verifier] = (getCookie(request, OAUTH_COOKIE) || "").split(".");
   const clearOauth = cookie(OAUTH_COOKIE, "", 0);
   if (!state || url.searchParams.get("state") !== state || !url.searchParams.get("code")) {
-    return signInError("ログインの確認に失敗しました。もう一度試してください。", clearOauth);
+    return signInError("Could not verify your sign-in. Please try again.", clearOauth);
   }
 
   const tokens = tokensFrom(
@@ -132,7 +132,7 @@ async function callback(request, env) {
   );
   const user = await github(tokens.access, "/user");
   if (user.login.toLowerCase() !== env.ALLOWED_LOGIN.toLowerCase()) {
-    return signInError("このアカウントは使えません。", clearOauth);
+    return signInError("This account is not allowed.", clearOauth);
   }
 
   const id = randomId();
@@ -145,7 +145,7 @@ async function callback(request, env) {
 }
 
 function signInError(message, setCookie) {
-  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>distill</title><link rel="stylesheet" href="/style.css"><main class="page"><p class="error">${message}</p><p class="empty"><a href="/">戻る</a></p></main>`;
+  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>distill</title><link rel="stylesheet" href="/style.css"><main class="page"><p class="error">${message}</p><p class="empty"><a href="/">Back</a></p></main>`;
   return new Response(page, {
     status: 403,
     headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": setCookie, "Cache-Control": "no-store" },
