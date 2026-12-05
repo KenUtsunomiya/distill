@@ -190,8 +190,25 @@ function buttonsFor(card, el) {
 // The deep dive is written by a routine started when the article is marked
 // want. It is untrusted text with only "### " headings, "- " bullets and
 // paragraphs, so it is built into elements as text, never parsed as HTML.
+// Japanese names shown next to the routine's English section headings.
+const DEEP_DIVE_JA = {
+  "Key points": "要点",
+  Background: "背景",
+  "How it relates to the themes": "テーマとの関係",
+  "Questions to think about": "考えたい問い",
+};
+
+// Lists take their form from their section: numbered key points, questions as
+// Q cards, dots elsewhere. Chosen on 2026-12-06 (docs/deep-dive-design.md).
+function deepDiveList(section) {
+  if (section === "Key points") return h("ol", { class: "dd-list dd-num", role: "list" });
+  if (section === "Questions to think about") return h("ul", { class: "dd-list dd-q", role: "list" });
+  return h("ul", { class: "dd-list dd-dot", role: "list" });
+}
+
 function deepDiveBody(text) {
   const out = [];
+  let section = null;
   let list = null;
   let para = [];
   const flushPara = () => {
@@ -202,7 +219,7 @@ function deepDiveBody(text) {
     const line = raw.trim();
     if (line.startsWith("- ")) {
       flushPara();
-      if (!list) out.push((list = h("ul", {})));
+      if (!list) out.push((list = deepDiveList(section)));
       list.append(h("li", {}, line.slice(2)));
       continue;
     }
@@ -210,7 +227,9 @@ function deepDiveBody(text) {
     if (!line) flushPara();
     else if (line.startsWith("### ")) {
       flushPara();
-      out.push(h("h3", {}, line.slice(4)));
+      section = line.slice(4);
+      const ja = DEEP_DIVE_JA[section];
+      out.push(h("h3", {}, section, ja && h("span", { class: "ja" }, ja)));
     } else para.push(line);
   }
   flushPara();
