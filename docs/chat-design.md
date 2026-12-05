@@ -72,6 +72,10 @@ After the routine answers:
 - The text is untrusted, so it is inserted as text, never as HTML, as everywhere on the reader
 - The GitHub App already has Issues read and write, which covers comments. No new permission
 
+## How it answers
+
+The routine answers like Claude in an ordinary chat, from its own knowledge and judgement, with the article as the context of the question rather than its limit. At first (2026-12-06) it was told to answer from the article and to label which parts came from the article, the web or itself, which made the answers read like notes on the article. That was dropped the same day.
+
 ## Routine
 
 | | Deep-dive routine | Chat routine |
