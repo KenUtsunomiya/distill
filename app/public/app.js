@@ -426,10 +426,8 @@ function renderChat({ scroll = false } = {}) {
   const box = chat.el?.querySelector(".chat-turns");
   if (!box) return;
   if (chat.error) return box.replaceChildren(h("p", { class: "error" }, `Could not load: ${chat.error}`));
-  if (chat.turns === undefined) return box.replaceChildren();
-  if (chat.turns.length === 0) {
-    return box.replaceChildren(h("p", { class: "chat-empty" }, "Ask anything about this article. Claude reads it and answers in about 30 seconds."));
-  }
+  // With no turns yet the pane shows only the form: its placeholder says what to do.
+  if (!chat.turns?.length) return box.replaceChildren();
   const before = box.textContent;
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   box.replaceChildren(
