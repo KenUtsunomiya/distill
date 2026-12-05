@@ -60,7 +60,7 @@ Appended to the end of the issue body, after `## Summary`:
 ## Reader
 
 - `GET /api/views/*` returns `deepDive` with each article card: the section's text, or null
-- In the list, a card has a "Deep dive" mark when the section exists, and a "Writing deep dive…" mark on the heart tab while it does not
+- In the list, a card has a document icon in its top-right corner: filled when the section exists, dashed on the heart tab while it does not. Hovering shows "Deep dive ready" or "Writing deep dive…", which is also its accessible name. Chosen on 2026-12-05 from eight placements laid out on a design canvas (text labels and icons in the meta row, the corner, the footer, with the themes, and before the title); the first version was a text label next to the date
 - Pressing a card (anywhere but its links and buttons) opens the article's page, `#/issue/<n>`, with the summary, the whole deep dive and the same buttons. Back, or the browser's back, returns to the list where it was. A deep dive in the card itself, collapsed, was the first version (2026-12-05) and was moved to the page to keep the list short
 - While a card on the heart tab is waiting, the page reloads that tab every 15 seconds, up to 20 times, so the deep dive shows up without a reload by hand
 - The text is untrusted, so the page builds headings, lists and paragraphs from it as text, never as HTML
