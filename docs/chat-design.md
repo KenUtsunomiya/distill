@@ -79,7 +79,8 @@ After the routine answers:
 | Starts | `issues.labeled`, with `want` in the labels | `issue_comment.created`, with `article` in the labels |
 | Instruction | `Follow routine/deep-dive.md in this repository.` | `Follow routine/chat.md in this repository.` |
 | Changes | The bodies of `article` issues with `want` | The question comments of `article` issues |
-| Environment, model, tools | | The same as the deep-dive routine |
+| Environment, model | | The same as the deep-dive routine |
+| Tools | Bash, Read, Glob, Grep, WebFetch | The same, plus WebSearch (added 2026-12-06), to look up what the article and the model do not know, such as newer events and other sources |
 
 Checked on 2026-12-06: routines can be started by `issue_comment` events, which fire for comments on issues, and the filter can check the issue's labels.
 
