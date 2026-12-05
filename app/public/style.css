@@ -271,7 +271,6 @@ button { font: inherit; color: inherit; }
 .deep-dive h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
 .deep-dive h3 { margin: 32px 0 10px; font-size: 16.5px; font-weight: 600; color: var(--accent-ink); line-height: 1.6; }
 .deep-dive h2 + h3 { margin-top: 20px; }
-.deep-dive h3 .ja { margin-left: 0.4em; font-size: 0.85em; font-weight: 400; color: var(--muted); }
 .deep-dive p { margin: 0 0 16px; }
 .dd-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; counter-reset: dd; }
 .dd-list li { display: flex; gap: 12px; counter-increment: dd; }

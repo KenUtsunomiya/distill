@@ -190,14 +190,6 @@ function buttonsFor(card, el) {
 // The deep dive is written by a routine started when the article is marked
 // want. It is untrusted text with only "### " headings, "- " bullets and
 // paragraphs, so it is built into elements as text, never parsed as HTML.
-// Japanese names shown next to the routine's English section headings.
-const DEEP_DIVE_JA = {
-  "Key points": "要点",
-  Background: "背景",
-  "How it relates to the themes": "テーマとの関係",
-  "Questions to think about": "考えたい問い",
-};
-
 // Lists take their form from their section: numbered key points, questions as
 // Q cards, dots elsewhere. Chosen on 2026-12-06 (docs/deep-dive-design.md).
 function deepDiveList(section) {
@@ -228,8 +220,7 @@ function deepDiveBody(text) {
     else if (line.startsWith("### ")) {
       flushPara();
       section = line.slice(4);
-      const ja = DEEP_DIVE_JA[section];
-      out.push(h("h3", {}, section, ja && h("span", { class: "ja" }, ja)));
+      out.push(h("h3", {}, section));
     } else para.push(line);
   }
   flushPara();
