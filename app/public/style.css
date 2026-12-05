@@ -231,15 +231,18 @@ button { font: inherit; color: inherit; }
 .card.clickable:hover { border-color: var(--accent); }
 .card.clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.dd-mark {
-  border-radius: 999px;
-  padding: 0 8px;
-  font-size: 12px;
-  line-height: 20px;
+.dd-mark { margin-left: auto; display: inline-flex; align-self: center; }
+
+.dd-mark svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.dd-mark.ready { background: var(--accent); color: var(--accent-text); font-weight: 500; }
-.dd-mark.pending { border: 1px dashed var(--muted); line-height: 18px; color: var(--muted); }
+.dd-mark.ready svg { stroke: var(--accent-ink); fill: var(--accent-soft); }
+.dd-mark.pending svg { stroke: var(--muted); fill: none; stroke-dasharray: 2 2; }
 
 .back {
   border: 0;

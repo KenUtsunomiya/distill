@@ -136,6 +136,11 @@ function hideToast() {
 // ---- Rendering ----
 
 const ICONS = {
+  doc: [
+    ["path", { d: "M6 3.5h8l4 4v13H6z" }],
+    ["path", { d: "M14 3.5v4h4" }],
+    ["path", { d: "M9 12h6M9 15.5h6" }],
+  ],
   heart: [["path", { d: "M12 20.5s-7.5-4.6-9.6-9.2C1 8.2 2.9 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.7 0 5.6 3.7 4.2 6.8-2.1 4.6-9.6 9.2-9.6 9.2z" }]],
   check: [
     ["circle", { cx: "12", cy: "12", r: "9.25", class: "ring" }],
@@ -212,12 +217,18 @@ function deepDiveBody(text) {
   return out;
 }
 
-// A small mark on the card in the list: the deep dive is there, or is being
-// written (only articles marked want get one).
+// A document icon in the card's top-right corner: filled when the deep dive is
+// there, dashed while it is being written (only articles marked want get one).
+// Chosen from the placements compared on 2026-12-05 (docs/deep-dive-design.md).
 function deepDiveMark(card) {
-  if (card.deepDive) return h("span", { class: "dd-mark ready" }, "Deep dive");
-  if (state.view === "toread") return h("span", { class: "dd-mark pending" }, "Writing deep dive…");
-  return null;
+  let kind;
+  if (card.deepDive) kind = "ready";
+  else if (state.view === "toread") kind = "pending";
+  else return null;
+  const label = kind === "ready" ? "Deep dive ready" : "Writing deep dive…";
+  const mark = h("span", { class: `dd-mark ${kind}`, role: "img", "aria-label": label, title: label });
+  mark.append(icon("doc"));
+  return mark;
 }
 
 function cardFoot(card, el) {
