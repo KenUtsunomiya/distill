@@ -210,6 +210,42 @@ function claudeLink(card) {
   return h("a", { class: "claude-link", href, target: "_blank", rel: "noopener noreferrer", onclick }, "Read with Claude");
 }
 
+// The deep dive is written by a routine started when the article is marked
+// want. It is untrusted text with only "### " headings, "- " bullets and
+// paragraphs, so it is built into elements as text, never parsed as HTML.
+function deepDiveBody(text) {
+  const out = [];
+  let list = null;
+  let para = [];
+  const flushPara = () => {
+    if (para.length) out.push(h("p", {}, para.join(" ")));
+    para = [];
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (line.startsWith("- ")) {
+      flushPara();
+      if (!list) out.push((list = h("ul", {})));
+      list.append(h("li", {}, line.slice(2)));
+      continue;
+    }
+    list = null;
+    if (!line) flushPara();
+    else if (line.startsWith("### ")) {
+      flushPara();
+      out.push(h("h3", {}, line.slice(4)));
+    } else para.push(line);
+  }
+  flushPara();
+  return out;
+}
+
+function deepDiveBlock(card) {
+  if (card.deepDive) return h("details", { class: "deep-dive" }, h("summary", {}, "Deep dive"), h("div", { class: "deep-dive-body" }, deepDiveBody(card.deepDive)));
+  if (state.view === "toread") return h("p", { class: "deep-dive-pending" }, "Writing the deep dive… Reload in a few minutes.");
+  return null;
+}
+
 function articleCard(card) {
   let el;
   const date = formatDate(card.published) ?? formatDate(card.createdAt);
@@ -219,6 +255,7 @@ function articleCard(card) {
     h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
     h("h2", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
     card.summary && h("p", { class: "summary" }, card.summary),
+    deepDiveBlock(card),
     h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
     h(
       "div",

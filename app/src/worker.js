@@ -236,6 +236,13 @@ function safeUrl(u) {
   }
 }
 
+// The text under a "## <name>" heading, up to the next "## " heading.
+function section(body, name) {
+  const parts = body.split(/^## (.+?)\s*$/m);
+  for (let i = 1; i < parts.length; i += 2) if (parts[i] === name) return parts[i + 1].trim() || null;
+  return null;
+}
+
 function parseArticle(body) {
   const field = (name) => body.match(new RegExp(`^- ${name}:\\s*(.+)$`, "m"))?.[1].trim() ?? null;
   return {
@@ -243,7 +250,9 @@ function parseArticle(body) {
     url: safeUrl(body.match(/^URL:[\s`<]*([^\s`<>]+)/m)?.[1] ?? ""),
     source: field("Source"),
     published: field("Published"),
-    summary: body.split(/^## Summary\s*$/m)[1]?.trim() ?? "",
+    summary: section(body, "Summary") ?? "",
+    // Written by the deep-dive routine after the article is marked want (docs/deep-dive-design.md).
+    deepDive: section(body, "Deep dive"),
   };
 }
 
