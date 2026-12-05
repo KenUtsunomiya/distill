@@ -2,15 +2,16 @@
 // written from third-party articles), so it is only ever set as textContent.
 
 const views = ["today", "toread", "done"];
+const articles = (n) => `${n} ${n === 1 ? "article" : "articles"}`;
 const leads = {
-  today: (n) => `未選択の記事が ${n} 件あります。ハートを付けなかった記事は、翌朝 8:00 に閉じられます。`,
-  toread: (n) => `読みたい記事が ${n} 件あります。読み終わったらチェックを付けてください。`,
-  done: (n) => `最近読んだ記事 ${n} 件です。`,
+  today: (n) => `${articles(n)} waiting for you. Articles without a heart are closed at 8:00 tomorrow morning.`,
+  toread: (n) => `${articles(n)} to read. Check each one off when you finish it.`,
+  done: (n) => `${articles(n)} read recently.`,
 };
 const empties = {
-  today: "新着の記事はありません。",
-  toread: "読みたい記事はまだありません。「新着」のタブでハートを付けてください。",
-  done: "読み終わった記事はまだありません。",
+  today: "No new articles.",
+  toread: "Nothing to read yet. Heart articles on the New tab.",
+  done: "No articles read yet.",
 };
 
 const state = { view: "today", data: {}, theme: null };
@@ -36,7 +37,7 @@ function formatDate(s) {
   if (!s) return null;
   const d = new Date(s.length === 10 ? `${s}T00:00:00` : s);
   if (Number.isNaN(d.getTime())) return s;
-  return `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 // ---- Data ----
@@ -81,10 +82,10 @@ function showSignIn() {
 // ---- Actions (optimistic, with undo) ----
 
 const moves = {
-  want: { from: "today", to: "toread", undo: "unwant", message: "「読みたい」に追加しました" },
-  unwant: { from: "toread", to: "today", undo: "want", message: "「新着」に戻しました" },
-  done: { from: "toread", to: "done", undo: "reopen", message: "「読んだ」に移しました" },
-  reopen: { from: "done", to: "toread", undo: "done", message: "「読みたい」に戻しました" },
+  want: { from: "today", to: "toread", undo: "unwant", message: "Added to To read" },
+  unwant: { from: "toread", to: "today", undo: "want", message: "Moved back to New" },
+  done: { from: "toread", to: "done", undo: "reopen", message: "Moved to Read" },
+  reopen: { from: "done", to: "toread", undo: "done", message: "Moved back to To read" },
 };
 
 function moveLocal(card, action) {
@@ -109,7 +110,7 @@ async function run(card, action, el, { isUndo = false } = {}) {
     if (e instanceof SignInNeeded) return showSignIn();
     moveLocal(card, moves[action].undo);
     render();
-    showToast(`失敗しました: ${e.message}`);
+    showToast(`Failed: ${e.message}`);
   }
 }
 
@@ -168,13 +169,13 @@ function markButton(card, el, { kind, on, onAction, offAction, onLabel, offLabel
   return button;
 }
 
-// Heart = want (outlined on 新着, filled on the heart tab). Check = read (open on
+// Heart = want (outlined on New, filled on the heart tab). Check = read (open on
 // the heart tab, filled on the check tab).
 function buttonsFor(card, el) {
   const heart = (on) =>
-    markButton(card, el, { kind: "heart", on, onAction: "want", offAction: "unwant", onLabel: "読みたいから外す", offLabel: "読みたい" });
+    markButton(card, el, { kind: "heart", on, onAction: "want", offAction: "unwant", onLabel: "Remove from To read", offLabel: "To read" });
   const check = (on) =>
-    markButton(card, el, { kind: "check", on, onAction: "done", offAction: "reopen", onLabel: "読みたいに戻す", offLabel: "読んだ" });
+    markButton(card, el, { kind: "check", on, onAction: "done", offAction: "reopen", onLabel: "Move back to To read", offLabel: "Mark as read" });
   if (state.view === "today") return [heart(false)];
   if (state.view === "toread") return [heart(true), check(false)];
   return [check(true)];
@@ -183,14 +184,14 @@ function buttonsFor(card, el) {
 // Opens a new Claude conversation with the article's link already typed in,
 // so I do not have to copy the link by hand. Only http(s) URLs reach the card.
 const CLAUDE_PROMPT = (card) =>
-  `この記事を読んで、要点を日本語でまとめてください。そのあと、質問しながら内容の理解を深めたいです。\n\nタイトル: ${card.title}\nURL: ${card.url}`;
+  `Please read this article and summarize its key points. Then I would like to deepen my understanding by asking questions.\n\nTitle: ${card.title}\nURL: ${card.url}`;
 
 function claudeLink(card) {
   if (!card.url) return null;
   return h(
     "a",
     { class: "claude-link", href: `https://claude.ai/new?q=${encodeURIComponent(CLAUDE_PROMPT(card))}`, target: "_blank", rel: "noopener noreferrer" },
-    "Claude で読む",
+    "Read with Claude",
   );
 }
 
@@ -220,7 +221,7 @@ function digestCard(card) {
   el = h(
     "article",
     { class: "card digest" },
-    h("div", { class: "meta" }, h("span", { class: "source" }, "AWS What's New"), h("span", {}, `${count} 件`)),
+    h("div", { class: "meta" }, h("span", { class: "source" }, "AWS What's New"), h("span", {}, `${count} ${count === 1 ? "item" : "items"}`)),
     h("h2", { class: "title" }, card.title),
     card.intro && h("p", { class: "intro" }, card.intro),
     card.sections.map((s) =>
@@ -264,7 +265,7 @@ function renderFilters(cards) {
   if (state.theme && !themes.has(state.theme)) state.theme = null;
   const chip = (slug, name) =>
     h("button", { type: "button", "aria-pressed": String(state.theme === slug), onclick: () => { state.theme = slug; render(); } }, name);
-  box.replaceChildren(chip(null, "すべて"), ...[...themes].map(([slug, name]) => chip(slug, name)));
+  box.replaceChildren(chip(null, "All"), ...[...themes].map(([slug, name]) => chip(slug, name)));
   box.hidden = false;
 }
 
@@ -288,7 +289,7 @@ function render() {
   if (data.error) {
     $("lead").textContent = "";
     $("filters").hidden = true;
-    list.replaceChildren(h("p", { class: "error" }, `読み込めませんでした: ${data.error}`));
+    list.replaceChildren(h("p", { class: "error" }, `Could not load: ${data.error}`));
     return;
   }
 
@@ -334,7 +335,7 @@ async function start() {
     $("tabs").hidden = false;
   } catch (e) {
     if (e instanceof SignInNeeded) return showSignIn();
-    $("list").replaceChildren(h("p", { class: "error" }, `読み込めませんでした: ${e.message}`));
+    $("list").replaceChildren(h("p", { class: "error" }, `Could not load: ${e.message}`));
     return;
   }
   render();
