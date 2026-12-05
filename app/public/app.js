@@ -327,25 +327,21 @@ function renderDetail() {
   if (card.deepDive) deep = h("section", { class: "deep-dive" }, h("h2", {}, "Deep dive"), deepDiveBody(card.deepDive));
   else if (found.view === "toread") deep = h("p", { class: "deep-dive-pending" }, "Writing the deep dive… It appears here in a minute or so.");
 
-  // The page is narrower than the list, so lines stay about 40 characters long.
-  list.replaceChildren(
-    h(
-      "div",
-      { class: "detail-page" },
-      back,
-      h(
-        "article",
-        { class: "card detail" },
-        h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
-        h("h1", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
-        card.summary && h("p", { class: "summary" }, card.summary),
-        h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
-        deep,
-        card.kind === "article" && chatSection(card.number),
-        cardFoot(card, () => null),
-      ),
-    ),
+  const article = h(
+    "article",
+    { class: "card detail" },
+    h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
+    h("h1", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
+    card.summary && h("p", { class: "summary" }, card.summary),
+    h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
+    deep,
+    cardFoot(card, () => null),
   );
+  // The article column is narrower than the list, so lines stay about 40 characters long.
+  // The chat has its own pane beside it on wide screens, and goes below it on narrow ones.
+  if (card.kind !== "article") return list.replaceChildren(h("div", { class: "detail-page" }, back, article));
+  document.documentElement.style.setProperty("--top-h", `${document.querySelector(".top").offsetHeight}px`);
+  list.replaceChildren(h("div", { class: "detail-page with-chat" }, back, h("div", { class: "detail-layout" }, article, chatSection(card.number))));
 }
 
 // ---- Chat (docs/chat-design.md) ----
@@ -379,13 +375,14 @@ function chatSection(number) {
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit();
   });
-  chat.el = h("section", { class: "chat" }, h("h2", {}, "Ask Claude"), turns, form);
+  chat.el = h("aside", { class: "chat card", "aria-label": "Ask Claude" }, h("h2", {}, "Ask Claude"), turns, form);
   loadChat();
   return chat.el;
 }
 
 async function loadChat() {
   const number = chat.number;
+  const first = chat.turns === undefined;
   try {
     const { turns } = await call(`/api/issues/${number}/chat`);
     if (chat.number !== number) return;
@@ -396,7 +393,7 @@ async function loadChat() {
     if (chat.number !== number) return;
     chat.error = e.message;
   }
-  renderChat();
+  renderChat({ scroll: first });
   scheduleChatPoll();
 }
 
@@ -415,7 +412,7 @@ async function ask(input, send, status) {
     status.textContent = "";
     chat.turns = [...(chat.turns ?? []), turn];
     chat.polls = 0;
-    renderChat();
+    renderChat({ scroll: true });
     scheduleChatPoll();
   } catch (e) {
     if (e instanceof SignInNeeded) return showSignIn();
@@ -425,11 +422,16 @@ async function ask(input, send, status) {
   }
 }
 
-function renderChat() {
+function renderChat({ scroll = false } = {}) {
   const box = chat.el?.querySelector(".chat-turns");
   if (!box) return;
   if (chat.error) return box.replaceChildren(h("p", { class: "error" }, `Could not load: ${chat.error}`));
   if (chat.turns === undefined) return box.replaceChildren();
+  if (chat.turns.length === 0) {
+    return box.replaceChildren(h("p", { class: "chat-empty" }, "Ask anything about this article. Claude reads it and answers in about 30 seconds."));
+  }
+  const before = box.textContent;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   box.replaceChildren(
     ...chat.turns.map((t) =>
       h(
@@ -442,6 +444,8 @@ function renderChat() {
       ),
     ),
   );
+  // Follow new turns and answers in the pane, unless I scrolled up to read an earlier one.
+  if (scroll || (atBottom && box.textContent !== before)) box.scrollTop = box.scrollHeight;
 }
 
 // While a question has no answer, reload the turns every 5 seconds, for up to 2 minutes.
