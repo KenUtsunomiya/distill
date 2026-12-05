@@ -257,12 +257,44 @@ button { font: inherit; color: inherit; }
 .detail .title { font-size: 22px; }
 .detail .summary { font-size: 16.5px; }
 
-.deep-dive { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 16.5px; line-height: 1.85; }
+/* Deep dive: airy spacing (candidate B) with lists shaped by section (candidate D),
+   chosen 2026-12-06. Kerning stays off in the body: long Japanese reads better unpacked. */
+.deep-dive {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--faint);
+  font-size: 16.5px;
+  line-height: 2;
+  letter-spacing: 0.02em;
+  font-feature-settings: normal;
+}
+.deep-dive > * { max-width: 36em; }
 .deep-dive h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
-.deep-dive h3 { margin: 20px 0 4px; font-size: 16px; font-weight: 600; color: var(--accent-ink); }
-.deep-dive p { margin: 0 0 10px; }
-.deep-dive ul { margin: 0 0 10px; padding-left: 1.2em; }
-.deep-dive li { margin-bottom: 5px; }
+.deep-dive h3 { margin: 32px 0 10px; font-size: 16.5px; font-weight: 600; color: var(--accent-ink); line-height: 1.6; }
+.deep-dive h2 + h3 { margin-top: 20px; }
+.deep-dive h3 .ja { margin-left: 0.4em; font-size: 0.85em; font-weight: 400; color: var(--muted); }
+.deep-dive p { margin: 0 0 16px; }
+.dd-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; counter-reset: dd; }
+.dd-list li { display: flex; gap: 12px; counter-increment: dd; }
+.dd-list li::before { flex: none; }
+.dd-dot li::before { content: ""; width: 6px; height: 6px; margin-top: 0.9em; border-radius: 999px; background: var(--accent); }
+.dd-num li::before {
+  content: counter(dd);
+  width: 24px;
+  height: 24px;
+  margin-top: 0.3em;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0;
+  text-align: center;
+}
+.dd-q { gap: 10px; }
+.dd-q li { background: var(--bg); border-radius: 10px; padding: 12px 14px; }
+.dd-q li::before { content: "Q" counter(dd); font-weight: 700; color: var(--accent-ink); }
 
 .deep-dive-pending { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 14px; color: var(--muted); }
 
