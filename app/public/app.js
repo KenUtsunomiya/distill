@@ -181,23 +181,33 @@ function buttonsFor(card, el) {
   return [check(true)];
 }
 
-// Opens a new Claude conversation with the article's link already typed in,
-// so I do not have to copy the link by hand. Only http(s) URLs reach the card.
-// The conversation starts in my Claude project when the Worker gives its id.
+// Opens Claude with the article ready to ask about, so I do not have to copy
+// the link by hand. Only http(s) URLs reach the card.
+// - With a project (its id comes from the Worker), the link opens the project.
+//   claude.ai ignores ?q= on project pages, so a click copies the prompt to the
+//   clipboard, to paste into the project's input.
+// - Without one, it opens a new conversation with the prompt typed in by ?q=.
 const CLAUDE_PROMPT = (card) =>
   `Please read this article and summarize its key points. Then I would like to deepen my understanding by asking questions.\n\nTitle: ${card.title}\nURL: ${card.url}`;
 
-function claudeBase() {
-  return state.claudeProject ? `https://claude.ai/project/${encodeURIComponent(state.claudeProject)}` : "https://claude.ai/new";
-}
-
 function claudeLink(card) {
   if (!card.url) return null;
-  return h(
-    "a",
-    { class: "claude-link", href: `${claudeBase()}?q=${encodeURIComponent(CLAUDE_PROMPT(card))}`, target: "_blank", rel: "noopener noreferrer" },
-    "Read with Claude",
-  );
+  const prompt = CLAUDE_PROMPT(card);
+  const project = state.claudeProject;
+  const href = project
+    ? `https://claude.ai/project/${encodeURIComponent(project)}`
+    : `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+  // The copy has to start inside the click, while the page still has the user's
+  // gesture; the link then opens the new tab as usual.
+  const onclick = project
+    ? () => {
+        navigator.clipboard.writeText(prompt).then(
+          () => showToast("Copied the prompt. Paste it into Claude."),
+          () => showToast("Could not copy the prompt."),
+        );
+      }
+    : null;
+  return h("a", { class: "claude-link", href, target: "_blank", rel: "noopener noreferrer", onclick }, "Read with Claude");
 }
 
 function articleCard(card) {
