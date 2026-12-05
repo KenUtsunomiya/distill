@@ -1,6 +1,6 @@
 # Design of chatting about an article
 
-While reading an article, I ask Claude about it from the article's page on the reader, and the answer shows up under my question within a minute. As of 2026-12-06. Not built yet.
+While reading an article, I ask Claude about it from the article's page on the reader, and the answer shows up under my question within a minute. As of 2026-12-06.
 
 ## Why
 
@@ -64,10 +64,10 @@ After the routine answers:
 
 ## Reader
 
-- The article's page gets a "Claude に質問" box below the deep dive, and the turns above it, oldest first
-- `GET /api/issues/:n/chat` returns the turns parsed from the issue's comments: question, answer or null, and time
-- `POST /api/issues/:n/chat` posts a question. Only on `article` issues, with a length limit
-- While a turn is waiting, the page reloads the turns every 5 seconds, up to 2 minutes, and shows "回答を書いています…"
+- The article's page has an "Ask Claude" section below the deep dive: the turns, oldest first, then a box for a question. ⌘/Ctrl+Enter sends it. My question is a bubble on the right, and the answer is laid out like the deep dive
+- `GET /api/issues/:n/chat` returns the turns parsed from the issue's comments: question, answer or null, and time. Only comments by the signed-in account that start with the marker count. A `---` line ends an answer, as with the deep dive
+- `POST /api/issues/:n/chat` posts a question. Only on `article` issues, up to 2000 characters. Heading marks (`#`) at the start of a line are dropped, so a question cannot break the format
+- While a turn is waiting, the page reloads the turns every 5 seconds, up to 2 minutes, and shows "Writing an answer…". The box keeps what I am typing while the page re-renders
 - The text is untrusted, so it is inserted as text, never as HTML, as everywhere on the reader
 - The GitHub App already has Issues read and write, which covers comments. No new permission
 
