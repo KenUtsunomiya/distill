@@ -85,10 +85,10 @@ The Worker parses the issue bodies into cards, as the local server did, and read
 - **Cross-site requests**: the session cookie is `Secure`, `HttpOnly` and `SameSite=Lax`. Changes are `POST` only and also need an `Origin` header equal to the Worker's own origin
 - **Untrusted text**: issue text comes from third-party articles, so the page only ever inserts it as text, never as HTML. Links are kept only when they are `http` or `https`
 - **Headers** on every response:
-  - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
+  - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
   - `X-Content-Type-Options: nosniff`
   - `Referrer-Policy: no-referrer`
-- No third-party scripts, styles or fonts
+- No third-party scripts, styles or fonts. The font, IBM Plex Sans JP (chosen 2026-12-06 from eight candidates), is served from `app/public/fonts`: weights 400, 500 and 600 from `@fontsource/ibm-plex-sans-jp`, split by unicode-range, so a page loads only the pieces it needs (about 440KB for an article page, once)
 
 ## Screens
 
