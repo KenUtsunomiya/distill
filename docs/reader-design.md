@@ -73,13 +73,15 @@ All routes need a valid session, except the sign-in routes and the static files.
 | `POST /api/issues/:n/unwant` | Remove `want` |
 | `POST /api/issues/:n/done` | Close as completed |
 | `POST /api/issues/:n/reopen` | Reopen |
+| `GET /api/issues/:n/chat` | The questions and answers about the article ([chat-design.md](chat-design.md)) |
+| `POST /api/issues/:n/chat` | Post a question as a comment |
 
 The Worker parses the issue bodies into cards, as the local server did, and reads theme names from `config/sources.yaml` through the GitHub API.
 
 ## Security
 
 - **Allowed account**: the Worker checks the login at sign-in and keeps it in the session
-- **Allowed operations**: the API only changes issues in `REPO` that have the `article` label, and only the four actions above. There is no generic proxy to the GitHub API
+- **Allowed operations**: the API only changes issues in `REPO` that have the `article` label, and only the four actions above, plus posting a question comment ([chat-design.md](chat-design.md)). There is no generic proxy to the GitHub API
 - **Cross-site requests**: the session cookie is `Secure`, `HttpOnly` and `SameSite=Lax`. Changes are `POST` only and also need an `Origin` header equal to the Worker's own origin
 - **Untrusted text**: issue text comes from third-party articles, so the page only ever inserts it as text, never as HTML. Links are kept only when they are `http` or `https`
 - **Headers** on every response:

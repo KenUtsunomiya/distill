@@ -312,6 +312,55 @@ const actions = {
   reopen: (t, repo, n) => github(t, `/repos/${repo}/issues/${n}`, { method: "PATCH", body: { state: "open" } }),
 };
 
+// ---- Chat (docs/chat-design.md) ----------------------------------------------
+
+// A question is a comment that starts with this marker. The chat routine
+// appends "### Answer" to the same comment, so its edit does not start it again.
+const CHAT_MARKER = "<!-- distill:chat -->";
+const MAX_QUESTION = 2000;
+
+function parseTurn(comment) {
+  const body = (comment.body ?? "").replace(/\r\n/g, "\n");
+  const parts = body.slice(CHAT_MARKER.length).split(/^### Answer\s*$/m);
+  const question = parts[0].replace(/^\s*### Question\s*$/m, "").trim();
+  // A "---" line ends the answer, in case a run appends a footer after one.
+  const answer = parts.length > 1 ? parts.slice(1).join("\n").split(/^-{3,}\s*$/m)[0].trim() || null : null;
+  return { id: comment.id, question, answer, createdAt: comment.created_at };
+}
+
+async function chatTurns(token, repo, number, login) {
+  const turns = [];
+  for (let page = 1; page <= 3; page++) {
+    const batch = await github(token, `/repos/${repo}/issues/${number}/comments?per_page=100&page=${page}`);
+    for (const c of batch) if (c.user?.login === login && (c.body ?? "").startsWith(CHAT_MARKER)) turns.push(parseTurn(c));
+    if (batch.length < 100) break;
+  }
+  return turns;
+}
+
+async function askQuestion(request, token, repo, number) {
+  const input = await request.json().catch(() => null);
+  // Headings would break the turn's format, so their "#" marks are dropped.
+  const question = String(input?.question ?? "")
+    .replace(/\r\n/g, "\n")
+    .replace(/^\s*#+\s*/gm, "")
+    .replaceAll(CHAT_MARKER, "")
+    .trim();
+  if (!question) throw new HttpError(400, "empty question");
+  if (question.length > MAX_QUESTION) throw new HttpError(400, `question longer than ${MAX_QUESTION} characters`);
+  const comment = await github(token, `/repos/${repo}/issues/${number}/comments`, {
+    method: "POST",
+    body: { body: `${CHAT_MARKER}\n### Question\n\n${question}\n` },
+  });
+  return parseTurn(comment);
+}
+
+async function articleIssue(token, repo, number) {
+  const issue = await github(token, `/repos/${repo}/issues/${number}`);
+  if (issue.pull_request || !issue.labels.some((l) => l.name === "article")) throw new HttpError(400, "not an article issue");
+  return issue;
+}
+
 function requireSameOrigin(request) {
   if (request.headers.get("Origin") !== new URL(request.url).origin) throw new HttpError(403, "cross-origin request");
 }
@@ -329,12 +378,25 @@ async function api(request, env, url) {
     return json({ cards: issues.map((i) => toCard(i, names)) });
   }
 
+  const chatMatch = url.pathname.match(/^\/api\/issues\/(\d+)\/chat$/);
+  if (chatMatch) {
+    const number = Number(chatMatch[1]);
+    if (request.method === "GET") {
+      await articleIssue(token, repo, number);
+      return json({ turns: await chatTurns(token, repo, number, session.login) });
+    }
+    if (request.method === "POST") {
+      requireSameOrigin(request);
+      await articleIssue(token, repo, number);
+      return json({ turn: await askQuestion(request, token, repo, number) });
+    }
+  }
+
   const actionMatch = url.pathname.match(/^\/api\/issues\/(\d+)\/(\w+)$/);
   if (request.method === "POST" && actionMatch && Object.hasOwn(actions, actionMatch[2])) {
     requireSameOrigin(request);
     const number = Number(actionMatch[1]);
-    const issue = await github(token, `/repos/${repo}/issues/${number}`);
-    if (issue.pull_request || !issue.labels.some((l) => l.name === "article")) throw new HttpError(400, "not an article issue");
+    await articleIssue(token, repo, number);
     await actions[actionMatch[2]](token, repo, number);
     return json({ ok: true });
   }

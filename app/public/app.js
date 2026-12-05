@@ -337,9 +337,121 @@ function renderDetail() {
       card.summary && h("p", { class: "summary" }, card.summary),
       h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
       deep,
+      card.kind === "article" && chatSection(card.number),
       cardFoot(card, () => null),
     ),
   );
+}
+
+// ---- Chat (docs/chat-design.md) ----
+
+// A question becomes an issue comment, and a routine appends the answer to it
+// in about 30 seconds. The section is kept per issue and moved into each new
+// rendering of the page, so a question being typed survives re-renders.
+const chat = { number: null, el: null, turns: undefined, error: null, timer: null, polls: 0, paused: false };
+
+function chatSection(number) {
+  if (chat.number === number && chat.el) {
+    // Polling stopped while the page was left: pick it up again.
+    if (chat.paused) {
+      chat.paused = false;
+      loadChat();
+    }
+    return chat.el;
+  }
+  clearTimeout(chat.timer);
+  Object.assign(chat, { number, turns: undefined, error: null, timer: null, polls: 0, paused: false });
+
+  const turns = h("div", { class: "chat-turns", "aria-live": "polite" });
+  const input = h("textarea", { class: "chat-input", rows: "3", maxlength: "2000", placeholder: "Ask Claude about this article", "aria-label": "Question" });
+  const send = h("button", { class: "btn primary", type: "submit" }, "Ask");
+  const status = h("span", { class: "chat-status", role: "status" });
+  const form = h("form", { class: "chat-form" }, input, h("div", { class: "chat-row" }, status, send));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    ask(input, send, status);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit();
+  });
+  chat.el = h("section", { class: "chat" }, h("h2", {}, "Ask Claude"), turns, form);
+  loadChat();
+  return chat.el;
+}
+
+async function loadChat() {
+  const number = chat.number;
+  try {
+    const { turns } = await call(`/api/issues/${number}/chat`);
+    if (chat.number !== number) return;
+    chat.turns = turns;
+    chat.error = null;
+  } catch (e) {
+    if (e instanceof SignInNeeded) return showSignIn();
+    if (chat.number !== number) return;
+    chat.error = e.message;
+  }
+  renderChat();
+  scheduleChatPoll();
+}
+
+async function ask(input, send, status) {
+  const question = input.value.trim();
+  if (!question) return;
+  send.disabled = true;
+  status.textContent = "Sending…";
+  try {
+    const { turn } = await call(`/api/issues/${chat.number}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    input.value = "";
+    status.textContent = "";
+    chat.turns = [...(chat.turns ?? []), turn];
+    chat.polls = 0;
+    renderChat();
+    scheduleChatPoll();
+  } catch (e) {
+    if (e instanceof SignInNeeded) return showSignIn();
+    status.textContent = `Failed: ${e.message}`;
+  } finally {
+    send.disabled = false;
+  }
+}
+
+function renderChat() {
+  const box = chat.el?.querySelector(".chat-turns");
+  if (!box) return;
+  if (chat.error) return box.replaceChildren(h("p", { class: "error" }, `Could not load: ${chat.error}`));
+  if (chat.turns === undefined) return box.replaceChildren();
+  box.replaceChildren(
+    ...chat.turns.map((t) =>
+      h(
+        "div",
+        { class: "turn" },
+        h("p", { class: "turn-q" }, t.question),
+        t.answer
+          ? h("div", { class: "turn-a" }, deepDiveBody(t.answer))
+          : h("p", { class: "turn-wait" }, "Writing an answer… It appears here in a minute or so."),
+      ),
+    ),
+  );
+}
+
+// While a question has no answer, reload the turns every 5 seconds, for up to 2 minutes.
+function scheduleChatPoll() {
+  const waiting = chat.turns?.some((t) => !t.answer);
+  if (!waiting || chat.timer || chat.polls >= 24) return;
+  chat.timer = setTimeout(() => {
+    chat.timer = null;
+    chat.polls++;
+    if (state.detail !== chat.number) {
+      chat.paused = true;
+      return;
+    }
+    loadChat();
+  }, 5000);
 }
 
 // ---- Waiting for deep dives ----
