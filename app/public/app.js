@@ -313,10 +313,9 @@ function renderDetail() {
   state.view = found.view;
   const card = found.card;
   const date = formatDate(card.published) ?? formatDate(card.createdAt);
-  let deep;
+  let deep = null;
   if (card.deepDive) deep = h("section", { class: "deep-dive" }, h("h2", {}, "Deep dive"), deepDiveBody(card.deepDive));
   else if (found.view === "toread") deep = h("p", { class: "deep-dive-pending" }, "Writing the deep dive… It appears here in a minute or so.");
-  else deep = h("p", { class: "deep-dive-pending" }, "A deep dive is written once you mark the article with a heart.");
 
   list.replaceChildren(
     back,
