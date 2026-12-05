@@ -14,7 +14,8 @@ const empties = {
   done: "No articles read yet.",
 };
 
-const state = { view: "today", data: {}, theme: null, claudeProject: null };
+// `detail` is the issue number shown on the article page (#/issue/<n>), or null for the list.
+const state = { view: "today", data: {}, theme: null, claudeProject: null, detail: null };
 
 const $ = (id) => document.getElementById(id);
 
@@ -45,7 +46,7 @@ function formatDate(s) {
 class SignInNeeded extends Error {}
 
 async function call(path, options) {
-  const res = await fetch(path, { credentials: "same-origin", ...options });
+  const res = await fetch(path, { credentials: "same-origin", cache: "no-store", ...options });
   if (res.status === 401) throw new SignInNeeded();
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || res.statusText);
@@ -240,31 +241,140 @@ function deepDiveBody(text) {
   return out;
 }
 
-function deepDiveBlock(card) {
-  if (card.deepDive) return h("details", { class: "deep-dive" }, h("summary", {}, "Deep dive"), h("div", { class: "deep-dive-body" }, deepDiveBody(card.deepDive)));
-  if (state.view === "toread") return h("p", { class: "deep-dive-pending" }, "Writing the deep dive… Reload in a few minutes.");
+// A small mark on the card in the list: the deep dive is there, or is being
+// written (only articles marked want get one).
+function deepDiveMark(card) {
+  if (card.deepDive) return h("span", { class: "dd-mark ready" }, "Deep dive");
+  if (state.view === "toread") return h("span", { class: "dd-mark pending" }, "Writing deep dive…");
   return null;
 }
 
+function cardFoot(card, el) {
+  return h(
+    "div",
+    { class: "foot" },
+    h("a", { class: "issue-link", href: card.issueUrl, target: "_blank", rel: "noopener noreferrer" }, `#${card.number}`),
+    h("div", { class: "actions" }, claudeLink(card), buttonsFor(card, el)),
+  );
+}
+
+// The card opens the article page, except where a link or button was pressed.
 function articleCard(card) {
   let el;
   const date = formatDate(card.published) ?? formatDate(card.createdAt);
+  const open = (e) => {
+    if (e.target.closest("a, button")) return;
+    if (e.type === "keydown" && e.key !== "Enter") return;
+    openDetail(card.number);
+  };
   el = h(
     "article",
-    { class: "card" },
-    h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
-    h("h2", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
-    card.summary && h("p", { class: "summary" }, card.summary),
-    deepDiveBlock(card),
-    h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
+    { class: "card clickable", tabindex: "0", onclick: open, onkeydown: open },
     h(
       "div",
-      { class: "foot" },
-      h("a", { class: "issue-link", href: card.issueUrl, target: "_blank", rel: "noopener noreferrer" }, `#${card.number}`),
-      h("div", { class: "actions" }, claudeLink(card), buttonsFor(card, () => el)),
+      { class: "meta" },
+      card.source && h("span", { class: "source" }, card.source),
+      date && h("span", {}, date),
+      deepDiveMark(card),
     ),
+    h("h2", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
+    card.summary && h("p", { class: "summary" }, card.summary),
+    h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
+    cardFoot(card, () => el),
   );
   return el;
+}
+
+// ---- Article page ----
+
+function findCard(number) {
+  for (const v of views) {
+    const d = state.data[v];
+    const card = Array.isArray(d) && d.find((c) => c.number === number);
+    if (card) return { view: v, card };
+  }
+  return null;
+}
+
+let listScroll = 0;
+let openedFromList = false;
+
+function openDetail(number) {
+  listScroll = window.scrollY;
+  openedFromList = true;
+  location.hash = `#/issue/${number}`;
+}
+
+function closeDetail() {
+  if (openedFromList) history.back();
+  else location.hash = "";
+}
+
+function routeFromHash() {
+  const m = location.hash.match(/^#\/issue\/(\d+)$/);
+  state.detail = m ? Number(m[1]) : null;
+}
+
+function renderDetail() {
+  const list = $("list");
+  $("lead").textContent = "";
+  $("filters").hidden = true;
+  const back = h("button", { class: "back", type: "button", onclick: closeDetail }, "← Back");
+
+  const found = findCard(state.detail);
+  if (!found) {
+    const loading = views.some((v) => state.data[v] === undefined);
+    list.replaceChildren(back, loading ? h("div", { class: "skeleton" }) : h("p", { class: "empty" }, "This article is not in any tab."));
+    return;
+  }
+  // The buttons depend on the tab, so the page follows the card's tab.
+  state.view = found.view;
+  const card = found.card;
+  const date = formatDate(card.published) ?? formatDate(card.createdAt);
+  let deep;
+  if (card.deepDive) deep = h("section", { class: "deep-dive" }, h("h2", {}, "Deep dive"), deepDiveBody(card.deepDive));
+  else if (found.view === "toread") deep = h("p", { class: "deep-dive-pending" }, "Writing the deep dive… It appears here in a minute or so.");
+  else deep = h("p", { class: "deep-dive-pending" }, "A deep dive is written once you mark the article with a heart.");
+
+  list.replaceChildren(
+    back,
+    h(
+      "article",
+      { class: "card detail" },
+      h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
+      h("h1", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
+      card.summary && h("p", { class: "summary" }, card.summary),
+      h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
+      deep,
+      cardFoot(card, () => null),
+    ),
+  );
+}
+
+// ---- Waiting for deep dives ----
+
+// A deep dive arrives about 30 seconds after the heart, so while any card on
+// the heart tab is still waiting, the tab is reloaded now and then.
+let pollTimer = null;
+let polls = 0;
+
+function schedulePoll() {
+  const waiting = Array.isArray(state.data.toread) && state.data.toread.some((c) => c.kind === "article" && !c.deepDive);
+  if (!waiting || pollTimer || polls >= 20) return;
+  pollTimer = setTimeout(async () => {
+    pollTimer = null;
+    polls++;
+    if (document.hidden) return schedulePoll();
+    const before = JSON.stringify(state.data.toread?.map?.((c) => [c.number, !!c.deepDive]));
+    try {
+      await load("toread");
+    } catch {
+      return;
+    }
+    const after = JSON.stringify(state.data.toread.map((c) => [c.number, !!c.deepDive]));
+    if (before !== after) render();
+    else schedulePoll();
+  }, 15000);
 }
 
 function digestCard(card) {
@@ -322,13 +432,27 @@ function renderFilters(cards) {
 }
 
 function render() {
+  if (state.detail != null) {
+    renderDetail(); // sets state.view to the card's tab first
+    renderTabs();
+    schedulePoll();
+    return;
+  }
+  renderTabs();
+  renderList();
+  schedulePoll();
+}
+
+function renderTabs() {
   for (const tab of document.querySelectorAll(".tabs button")) {
     const v = tab.dataset.view;
     tab.setAttribute("aria-selected", String(v === state.view));
     const d = state.data[v];
     tab.querySelector(".count").textContent = Array.isArray(d) ? d.length : "";
   }
+}
 
+function renderList() {
   const list = $("list");
   const data = state.data[state.view];
 
@@ -367,10 +491,27 @@ for (const tab of document.querySelectorAll(".tabs button")) {
     state.view = tab.dataset.view;
     state.theme = null;
     hideToast();
+    if (state.detail != null) {
+      // Leave the article page for the list, without a history entry to come back to.
+      history.replaceState(null, "", location.pathname + location.search);
+      state.detail = null;
+      openedFromList = false;
+    }
     render();
     window.scrollTo({ top: 0 });
   });
 }
+
+window.addEventListener("hashchange", () => {
+  const wasDetail = state.detail != null;
+  routeFromHash();
+  render();
+  if (state.detail != null) window.scrollTo({ top: 0 });
+  else if (wasDetail) {
+    window.scrollTo({ top: listScroll });
+    openedFromList = false;
+  }
+});
 
 $("logout").addEventListener("click", async () => {
   await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
@@ -391,6 +532,7 @@ async function start() {
     $("list").replaceChildren(h("p", { class: "error" }, `Could not load: ${e.message}`));
     return;
   }
+  routeFromHash();
   render();
   loadAll();
 }
