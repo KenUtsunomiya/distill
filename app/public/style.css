@@ -11,6 +11,8 @@
   --accent-ink: #1f6f8f;
   --accent-soft: #d9f0f9;
   --chip: #d9f0f9;
+  /* Claude's answers in the chat: 藤 (wisteria), chosen 2026-12-06 from five candidates. */
+  --answer: #eeecfa;
   --heart: #e2457a;
   --title: #1f6585;
   --shadow: 0 1px 2px rgba(21, 32, 41, 0.04), 0 4px 16px rgba(21, 32, 41, 0.05);
@@ -29,6 +31,7 @@
     --accent-ink: #a9e1f5;
     --accent-soft: #1f343e;
     --chip: #1f343e;
+    --answer: #272a40;
     --heart: #ff8db0;
     --title: #a9e1f5;
     --shadow: none;
@@ -323,7 +326,7 @@ button { font: inherit; color: inherit; }
 /* Chat about the article (docs/chat-design.md), in its own pane. Answers use the deep dive's lists. */
 .chat { padding: 18px 20px; }
 .chat h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
-.chat-turns { display: flex; flex-direction: column; gap: 20px; overflow-y: auto; min-height: 0; flex: 1 1 auto; margin: 0 -6px 14px; padding: 0 6px; }
+.chat-turns { display: flex; flex-direction: column; gap: 32px; overflow-y: auto; min-height: 0; flex: 1 1 auto; margin: 0 -6px 14px; padding: 0 6px; }
 .chat-empty { margin: 0; font-size: 14px; color: var(--muted); }
 .turn-q {
   margin: 0 0 10px auto;
@@ -335,8 +338,20 @@ button { font: inherit; color: inherit; }
   white-space: pre-wrap;
   font-size: 15.5px;
 }
-.turn-a { font-size: 15.5px; line-height: 1.9; letter-spacing: 0.02em; font-feature-settings: normal; }
+/* The answer mirrors the question's bubble: on the left, with a small bottom-left corner. */
+.turn-a {
+  max-width: 92%;
+  width: fit-content;
+  background: var(--answer);
+  border-radius: 14px 14px 14px 4px;
+  padding: 12px 16px;
+  font-size: 15.5px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  font-feature-settings: normal;
+}
 .turn-a p { margin: 0 0 12px; }
+.turn-a > :last-child { margin-bottom: 0; }
 .turn-a h3 { margin: 16px 0 6px; font-size: 16.5px; font-weight: 600; color: var(--accent-ink); }
 .turn-wait { margin: 0; font-size: 14px; color: var(--muted); }
 .chat-form { display: flex; flex-direction: column; gap: 8px; }
