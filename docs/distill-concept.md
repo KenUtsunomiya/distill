@@ -98,4 +98,4 @@ Themes are not limited to AI.
 - Runs every day at 8:00, including weekends and holidays
 - No fixed number of articles per day
 - For the AI conversations in 2, I copy the article link myself and talk in Claude Desktop or similar, at first
-  - From 2026-12-05, the "Read with Claude" link on each card of the reader opens my Claude project and copies a prompt with the article's link, ready to paste, instead of copying the link from the issue ([reader design](reader-design.md#screens))
+  - From 2026-12-05, marking an article `want` gets a longer summary, the deep dive, written into its issue within a minute and shown on the reader ([deep-dive-design.md](deep-dive-design.md)). Conversations still start in Claude by hand. A "Read with Claude" link on the reader was tried and removed the same day

@@ -5,7 +5,7 @@ When I mark an article `want` on the reader, a routine reads it and writes a lon
 ## Why
 
 - To learn from an article, I copied its link into Claude and asked for a summary. That is the step to remove
-- Opening Claude from the reader was tried first (2026-12-05): a link to `claude.ai/new?q=<prompt>` types the prompt in, but claude.ai ignores `?q=` on project pages, and copying the prompt to the clipboard still left a paste to do by hand
+- Opening Claude from the reader was tried first (2026-12-05): a link to `claude.ai/new?q=<prompt>` types the prompt in, but claude.ai ignores `?q=` on project pages, and copying the prompt to the clipboard still left a paste to do by hand. The link was removed once the deep dive worked
 - The reader could call the Claude API itself and hold the conversation, but I want to avoid the API and its separate billing
 - A Claude Code cloud routine runs on my subscription, the same way as the daily routine, and can be started by a GitHub event. Adding the `want` label is already the mark, so it can start the routine as soon as I press the heart
 
