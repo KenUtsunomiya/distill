@@ -311,7 +311,12 @@ async function api(request, env, url) {
   const token = session.access;
   const repo = env.REPO;
 
-  if (request.method === "GET" && url.pathname === "/api/me") return json({ login: session.login, repo });
+  if (request.method === "GET" && url.pathname === "/api/me") {
+    // The Claude project is a Worker secret, so its id stays out of the public
+    // repository and is given only to the signed-in page.
+    const project = /^[0-9a-f-]{36}$/i.test(env.CLAUDE_PROJECT_ID ?? "") ? env.CLAUDE_PROJECT_ID : null;
+    return json({ login: session.login, repo, claudeProject: project });
+  }
 
   const viewMatch = url.pathname.match(/^\/api\/views\/(\w+)$/);
   if (request.method === "GET" && viewMatch) {

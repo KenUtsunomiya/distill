@@ -55,6 +55,7 @@ A GitHub App, not an OAuth App, because its token can be limited to one reposito
 | Name | What | Where |
 |---|---|---|
 | `GITHUB_CLIENT_SECRET` | The App's client secret | Cloudflare Worker secret, set with `wrangler secret put`. The original is kept in 1Password |
+| `CLAUDE_PROJECT_ID` | The id of the Claude project the "Read with Claude" link opens. Not a credential, since only I can open the project, but kept private | Cloudflare Worker secret, set with `wrangler secret put` |
 | GitHub user tokens | Issued at sign-in | KV only. Never sent to the browser or written to logs |
 
 The client secret alone cannot act on GitHub: it only works together with a code that GitHub issues after I sign in and approve. Nothing secret is committed to the repository. `GITHUB_CLIENT_ID`, `ALLOWED_LOGIN` and `REPO` are plain settings in `wrangler.jsonc`.
@@ -65,7 +66,7 @@ All routes need a valid session, except the sign-in routes and the static files.
 
 | Route | Does |
 |---|---|
-| `GET /api/me` | The signed-in login, so the page can show it |
+| `GET /api/me` | The signed-in login, so the page can show it, and the Claude project id for the "Read with Claude" link |
 | `GET /api/views/today` | Open `article` issues without `want` |
 | `GET /api/views/toread` | Open issues with `article` and `want` |
 | `GET /api/views/done` | Issues with `article` and `want` closed as completed, the latest 50 |
@@ -99,7 +100,7 @@ The same as the first version, plus sign-in.
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
 - Each article is a card with its source, date, title (linked to the article), themes and summary. The AWS digest shows its announcements as links grouped by theme
-- Each article card has a "Claude で読む" link. It opens a new conversation on claude.ai with a request to summarize the article and its title and URL already typed in, through `https://claude.ai/new?q=<text>`, so I no longer copy the link by hand (2026-12-05). The text goes to claude.ai in the URL, but it is only the title and link of a public article. `?q=` is not a documented feature of claude.ai; if it stops working, the link still opens a new conversation. The AWS digest has no such link
+- Each article card has a "Read with Claude" link. It opens a new conversation on claude.ai with a request to summarize the article and its title and URL already typed in, through `?q=<text>`, so I no longer copy the link by hand (2026-12-05). The conversation opens in my Claude project (`https://claude.ai/project/<id>`) when `CLAUDE_PROJECT_ID` is set, and on `https://claude.ai/new` otherwise. The project id is kept out of the public repository: it is a Worker secret, and only `/api/me`, which needs a session, returns it. The text goes to claude.ai in the URL, but it is only the title and link of a public article. `?q=` is not a documented feature of claude.ai; if it stops working, the link still opens a new conversation. The AWS digest has no such link
 - Every button can be undone from the message that appears afterwards
 - Without a session, the page shows only the sign-in button. The header shows the signed-in login and a sign-out button
 - It can be added to a phone's home screen (a web app manifest and an icon)
