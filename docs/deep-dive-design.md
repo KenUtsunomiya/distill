@@ -65,6 +65,8 @@ Appended to the end of the issue body, after `## Summary`:
 - While a card on the heart tab is waiting, the page reloads that tab every 15 seconds, up to 20 times, so the deep dive shows up without a reload by hand
 - On the article page the summary and the deep dive are 16.5px (the list stays at 15.5px), the title 22px as before. Chosen on 2026-12-06 from five sets of sizes laid out on a design canvas
 - The deep dive is laid out for reading, chosen on 2026-12-06 from five designs on a design canvas: line height 2, slight letter spacing, wider gaps, and lists shaped by section (numbered key points, questions as Q1–Q3 cards, dots elsewhere). Japanese names beside the headings were tried and removed the same day. A limit of 36 characters a line was tried and removed the same day: on a wide screen the text filled only the left half of the card
+- The article page is at most 720px wide and centred, so a line holds about 40 characters on any wide screen (it was 50–70 at 1440–1920px). Limiting only the text, to 36 characters, was tried first and left the right half of the card empty
+- The routine writes for reading on a phone: one point per bullet in at most 60 characters, sentences of about 50 characters, paragraphs of at most 2 sentences (2026-12-06). Before this, #114's bullets averaged 85 characters and one paragraph ran to 232
 - The text is untrusted, so the page builds headings, lists and paragraphs from it as text, never as HTML
 - The summary is now read up to the next `##` heading, so it no longer takes in the deep dive
 

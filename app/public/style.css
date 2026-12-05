@@ -254,6 +254,9 @@ button { font: inherit; color: inherit; }
   font-size: 14px;
 }
 
+/* About 40 characters a line at 16.5px; the card fills the width below 720px. */
+.detail-page { max-width: 720px; margin: 0 auto; }
+
 .detail .title { font-size: 22px; }
 .detail .summary { font-size: 16.5px; }
 
