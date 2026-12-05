@@ -64,7 +64,7 @@ After the routine answers:
 
 ## Reader
 
-- The article's page has an "Ask Claude" pane: the turns, oldest first, then a box for a question. ⌘/Ctrl+Enter sends it. My question is a bubble on the right, and the answer is laid out like the deep dive
+- The article's page has an "Ask Claude" pane: the turns, oldest first, then a box for a question. ⌘/Ctrl+Enter sends it. My question is a light blue bubble on the right. The answer is a bubble on the left in 藤 (wisteria: `#eeecfa`, `#272a40` in dark), with the deep dive's lists inside, chosen on 2026-12-06 from five colours (mist, outline, young green, wisteria, unbleached). 32px separates one turn from the next
 - On screens 1100px wide or more, the pane sits beside the article, as wide as it (two equal columns of at most 720px; the pane was 400px at first, and was widened the same day), and stays in view under the header while the article scrolls. The turns scroll inside the pane and follow new turns and answers, unless I scrolled up. Below 1100px it goes under the article. It was a section at the bottom of the article at first (2026-12-06), and moved beside it the same day so I can ask while reading
 - `GET /api/issues/:n/chat` returns the turns parsed from the issue's comments: question, answer or null, and time. Only comments by the signed-in account that start with the marker count. A `---` line ends an answer, as with the deep dive
 - `POST /api/issues/:n/chat` posts a question. Only on `article` issues, up to 2000 characters. Heading marks (`#`) at the start of a line are dropped, so a question cannot break the format
