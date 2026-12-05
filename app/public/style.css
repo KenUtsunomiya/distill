@@ -255,13 +255,14 @@ button { font: inherit; color: inherit; }
 }
 
 .detail .title { font-size: 22px; }
+.detail .summary { font-size: 16.5px; }
 
-.deep-dive { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 15.5px; }
-.deep-dive h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
-.deep-dive h3 { margin: 18px 0 4px; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+.deep-dive { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 16.5px; line-height: 1.85; }
+.deep-dive h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.deep-dive h3 { margin: 20px 0 4px; font-size: 16px; font-weight: 600; color: var(--accent-ink); }
 .deep-dive p { margin: 0 0 10px; }
 .deep-dive ul { margin: 0 0 10px; padding-left: 1.2em; }
-.deep-dive li { margin-bottom: 4px; }
+.deep-dive li { margin-bottom: 5px; }
 
 .deep-dive-pending { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 14px; color: var(--muted); }
 
