@@ -76,6 +76,8 @@ After the routine answers:
 
 The routine answers like Claude in an ordinary chat, from its own knowledge and judgement, with the article as the context of the question rather than its limit. At first (2026-12-06) it was told to answer from the article and to label which parts came from the article, the web or itself, which made the answers read like notes on the article. That was dropped the same day.
 
+Answers are kept short: the direct answer and at most three bullets, about 300 characters, longer only when the question asks for detail. After the routine moved to Opus (2026-12-06), answers grew long, so the length was capped the same day. The routine runs on Claude Opus 5.5, with the effort set on the routine's page.
+
 ## Routine
 
 | | Deep-dive routine | Chat routine |
@@ -83,7 +85,8 @@ The routine answers like Claude in an ordinary chat, from its own knowledge and 
 | Starts | `issues.labeled`, with `want` in the labels | `issue_comment.created`, with `article` in the labels |
 | Instruction | `Follow routine/deep-dive.md in this repository.` | `Follow routine/chat.md in this repository.` |
 | Changes | The bodies of `article` issues with `want` | The question comments of `article` issues |
-| Environment, model | | The same as the deep-dive routine |
+| Environment | | The same as the deep-dive routine |
+| Model | Claude Sonnet 5.5 | Claude Opus 5.5, effort medium (2026-12-06) |
 | Tools | Bash, Read, Glob, Grep, WebFetch | The same, plus WebSearch (added 2026-12-06), to look up what the article and the model do not know, such as newer events and other sources |
 
 Checked on 2026-12-06: routines can be started by `issue_comment` events, which fire for comments on issues, and the filter can check the issue's labels.
