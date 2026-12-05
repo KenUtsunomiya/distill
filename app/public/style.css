@@ -257,6 +257,27 @@ button { font: inherit; color: inherit; }
 /* About 40 characters a line at 16.5px; the card fills the width below 720px. */
 .detail-page { max-width: 720px; margin: 0 auto; }
 
+/* With the chat: the article column keeps its 720px, and the chat pane sits beside it,
+   held in view under the header while the article scrolls. Below 1100px it goes under the article. */
+.page:has(.with-chat) { width: auto; max-width: 1200px; }
+.detail-page.with-chat { max-width: none; }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 720px) minmax(320px, 400px); gap: 20px; justify-content: center; align-items: start; }
+.detail-layout > .card { margin-bottom: 0; }
+.detail-layout > .chat {
+  position: sticky;
+  top: calc(var(--top-h, 100px) + 16px);
+  max-height: calc(100vh - var(--top-h, 100px) - 32px);
+  display: flex;
+  flex-direction: column;
+}
+/* Line "Back" up with the article column: the two columns are 1140px wide at most, centred. */
+.with-chat .back { margin-left: max(0px, (100% - 1140px) / 2); }
+@media (max-width: 1100px) {
+  .detail-layout { grid-template-columns: minmax(0, 720px); }
+  .detail-layout > .chat { position: static; max-height: none; }
+  .with-chat .back { margin-left: max(0px, (100% - 720px) / 2); }
+}
+
 .detail .title { font-size: 22px; }
 .detail .summary { font-size: 16.5px; }
 
@@ -299,11 +320,11 @@ button { font: inherit; color: inherit; }
 
 .deep-dive-pending { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 14px; color: var(--muted); }
 
-/* Chat about the article (docs/chat-design.md). Answers use the deep dive's lists. */
-.chat { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); }
-.chat h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
-.chat-turns { display: flex; flex-direction: column; gap: 20px; }
-.chat-turns:not(:empty) { margin-bottom: 20px; }
+/* Chat about the article (docs/chat-design.md), in its own pane. Answers use the deep dive's lists. */
+.chat { padding: 18px 20px; }
+.chat h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+.chat-turns { display: flex; flex-direction: column; gap: 20px; overflow-y: auto; min-height: 0; flex: 1 1 auto; margin: 0 -6px 14px; padding: 0 6px; }
+.chat-empty { margin: 0; font-size: 14px; color: var(--muted); }
 .turn-q {
   margin: 0 0 10px auto;
   max-width: 85%;
@@ -314,7 +335,7 @@ button { font: inherit; color: inherit; }
   white-space: pre-wrap;
   font-size: 15.5px;
 }
-.turn-a { font-size: 16.5px; line-height: 2; letter-spacing: 0.02em; font-feature-settings: normal; }
+.turn-a { font-size: 15.5px; line-height: 1.9; letter-spacing: 0.02em; font-feature-settings: normal; }
 .turn-a p { margin: 0 0 12px; }
 .turn-a h3 { margin: 16px 0 6px; font-size: 16.5px; font-weight: 600; color: var(--accent-ink); }
 .turn-wait { margin: 0; font-size: 14px; color: var(--muted); }
