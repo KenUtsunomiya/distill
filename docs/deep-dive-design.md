@@ -22,7 +22,7 @@ Reader ─(heart)─▶ want label ─(GitHub issues.labeled)─▶ deep-dive ro
 1. Pressing the heart adds `want`, as before
 2. GitHub sends an `issues.labeled` event. The routine's GitHub trigger fires only when the issue's labels include `want`
 3. The routine follows [routine/deep-dive.md](../routine/deep-dive.md): it finds every open `want` issue whose body has no `## Deep dive` section, reads each article, and appends the section
-4. The reader shows the section on the card, and "Writing the deep dive…" until it exists
+4. The reader marks the card in the list, and shows the deep dive on the article's own page
 
 The routine does not rely on which issue fired it: each run handles every `want` issue still missing a deep dive. A missed or failed run is caught up by the next one, and two runs started close together find the same work, so a run checks the body again just before writing.
 
@@ -60,7 +60,9 @@ Appended to the end of the issue body, after `## Summary`:
 ## Reader
 
 - `GET /api/views/*` returns `deepDive` with each article card: the section's text, or null
-- On the heart tab, a card shows a "Deep dive" toggle when the section exists, and "Writing the deep dive…" when it does not
+- In the list, a card has a "Deep dive" mark when the section exists, and a "Writing deep dive…" mark on the heart tab while it does not
+- Pressing a card (anywhere but its links and buttons) opens the article's page, `#/issue/<n>`, with the summary, the whole deep dive and the same buttons. Back, or the browser's back, returns to the list where it was. A deep dive in the card itself, collapsed, was the first version (2026-12-05) and was moved to the page to keep the list short
+- While a card on the heart tab is waiting, the page reloads that tab every 15 seconds, up to 20 times, so the deep dive shows up without a reload by hand
 - The text is untrusted, so the page builds headings, lists and paragraphs from it as text, never as HTML
 - The summary is now read up to the next `##` heading, so it no longer takes in the deep dive
 

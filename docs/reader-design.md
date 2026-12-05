@@ -99,7 +99,7 @@ The same as the first version, plus sign-in.
 | Heart (読みたい) | Open issues with `want` | Check: close as completed / filled heart: remove `want` |
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
-- Each article is a card with its source, date, title (linked to the article), themes and summary. On the heart tab, it also shows the deep dive the deep-dive routine writes, or "Writing the deep dive…" until it exists ([deep-dive-design.md](deep-dive-design.md)). The AWS digest shows its announcements as links grouped by theme
+- Each article is a card with its source, date, title (linked to the article), themes and summary. Pressing a card opens the article's page (`#/issue/<n>`), which also shows the deep dive the deep-dive routine writes; the card is marked when the deep dive is there or still being written ([deep-dive-design.md](deep-dive-design.md)). The AWS digest shows its announcements as links grouped by theme
 - Each article card has a "Read with Claude" link, so I no longer copy the article's link by hand (2026-12-05). The prompt asks Claude to summarize the article, with its title and URL
   - When `CLAUDE_PROJECT_ID` is set, the link opens my Claude project (`https://claude.ai/project/<id>`). claude.ai ignores `?q=` on project pages, so clicking the link copies the prompt to the clipboard, and I paste it there. The project id is kept out of the public repository: it is a Worker secret, and only `/api/me`, which needs a session, returns it
   - Otherwise the link opens `https://claude.ai/new?q=<prompt>`, which types the prompt in. `?q=` is not a documented feature of claude.ai; if it stops working, the link still opens a new conversation
