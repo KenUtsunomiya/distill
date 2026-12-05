@@ -327,18 +327,23 @@ function renderDetail() {
   if (card.deepDive) deep = h("section", { class: "deep-dive" }, h("h2", {}, "Deep dive"), deepDiveBody(card.deepDive));
   else if (found.view === "toread") deep = h("p", { class: "deep-dive-pending" }, "Writing the deep dive… It appears here in a minute or so.");
 
+  // The page is narrower than the list, so lines stay about 40 characters long.
   list.replaceChildren(
-    back,
     h(
-      "article",
-      { class: "card detail" },
-      h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
-      h("h1", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
-      card.summary && h("p", { class: "summary" }, card.summary),
-      h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
-      deep,
-      card.kind === "article" && chatSection(card.number),
-      cardFoot(card, () => null),
+      "div",
+      { class: "detail-page" },
+      back,
+      h(
+        "article",
+        { class: "card detail" },
+        h("div", { class: "meta" }, card.source && h("span", { class: "source" }, card.source), date && h("span", {}, date)),
+        h("h1", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
+        card.summary && h("p", { class: "summary" }, card.summary),
+        h("div", { class: "chips" }, card.themes.map((t) => h("span", { class: "chip" }, t.name))),
+        deep,
+        card.kind === "article" && chatSection(card.number),
+        cardFoot(card, () => null),
+      ),
     ),
   );
 }
