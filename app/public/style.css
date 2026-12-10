@@ -19,8 +19,10 @@
   color-scheme: light;
 }
 
+/* Dark: follows the system unless the toggle forced light (data-theme="light"),
+   and always applies when the toggle forced dark. Keep the two blocks identical. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f171b;
     --surface: #182329;
     --text: #e1edf2;
@@ -37,6 +39,24 @@
     --shadow: none;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f171b;
+  --surface: #182329;
+  --text: #e1edf2;
+  --muted: #92a6b1;
+  --faint: #253840;
+  --accent: #a9e1f5;
+  --accent-text: #0a2230;
+  --accent-ink: #a9e1f5;
+  --accent-soft: #1f343e;
+  --chip: #1f343e;
+  --answer: #272a40;
+  --heart: #ff8db0;
+  --title: #a9e1f5;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -101,6 +121,35 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
   font-size: 12px;
 }
+
+.theme-toggle {
+  align-self: center;
+  border: 0;
+  background: none;
+  padding: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  border-radius: 8px;
+}
+.theme-toggle:hover { color: var(--text); background: var(--accent-soft); }
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Show the mode a click switches to: a moon in light mode, a sun in dark mode. */
+.theme-toggle .sun { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+}
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
 
 .signin {
   text-align: center;
