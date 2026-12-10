@@ -122,8 +122,16 @@ button { font: inherit; color: inherit; }
   font-size: 12px;
 }
 
+/* Tabs and the theme toggle, kept together at the right end of the header. */
+.top-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+/* Signed out there are no tabs, so line the toggle up with the brand instead:
+   both start at the top, and the brand line is 6px taller than the toggle. */
+.top-end:has(> .tabs[hidden]) { align-self: flex-start; }
+.top-end:has(> .tabs[hidden]) .theme-toggle { margin: 3px 0 0; }
+
 .theme-toggle {
-  align-self: center;
+  /* The tab labels sit 3px above the tabs' centre (more padding below), so lift the toggle to match. */
+  margin-bottom: 6px;
   border: 0;
   background: none;
   padding: 6px;
@@ -602,6 +610,9 @@ button { font: inherit; color: inherit; }
 @media (max-width: 560px) {
   .top-inner { padding: 10px 16px 0; }
   .brand-row { margin-bottom: 4px; }
+  /* The tabs wrap onto their own line here: keep them on the left, the toggle at the right end. */
+  .top-end:not(:has(> .tabs[hidden])) { flex-basis: 100%; }
+  .top-end .theme-toggle { margin-left: auto; }
   .page { padding: 16px 16px 120px; }
   .card { padding: 18px 18px 14px; }
   .title { font-size: 17px; }
