@@ -271,7 +271,7 @@ function parseDigest(body) {
   return { intro, sections };
 }
 
-function toCard(issue, names) {
+function toCard(issue, names, counts = {}) {
   const labels = issue.labels.map((l) => (typeof l === "string" ? l : l.name));
   const digest = labels.includes("aws-digest");
   return {
@@ -286,6 +286,7 @@ function toCard(issue, names) {
       .map((l) => l.slice(6))
       .map((slug) => ({ slug, name: names[slug] ?? slug })),
     kind: digest ? "digest" : "article",
+    chatCount: counts[issue.number] ?? 0,
     ...(digest ? parseDigest(issue.body ?? "") : parseArticle(issue.body ?? "")),
   };
 }
@@ -338,6 +339,27 @@ async function chatTurns(token, repo, number, login) {
   return turns;
 }
 
+// The number of chat turns on each of the given issues, by issue number. One
+// listing of the repository's comments since the oldest of them that has any
+// comments covers them all, instead of a request per issue.
+async function chatCounts(token, repo, issues, login) {
+  const commented = issues.filter((i) => i.comments > 0);
+  if (!commented.length) return {};
+  const since = commented.map((i) => i.created_at).sort()[0];
+  const counts = {};
+  for (let page = 1; page <= 5; page++) {
+    const qs = new URLSearchParams({ since, per_page: "100", page: String(page) });
+    const batch = await github(token, `/repos/${repo}/issues/comments?${qs}`);
+    for (const c of batch) {
+      if (c.user?.login !== login || !(c.body ?? "").startsWith(CHAT_MARKER)) continue;
+      const number = Number(c.issue_url.split("/").pop());
+      counts[number] = (counts[number] ?? 0) + 1;
+    }
+    if (batch.length < 100) break;
+  }
+  return counts;
+}
+
 async function askQuestion(request, token, repo, number) {
   const input = await request.json().catch(() => null);
   // Headings would break the turn's format, so their "#" marks are dropped.
@@ -375,7 +397,8 @@ async function api(request, env, url) {
   const viewMatch = url.pathname.match(/^\/api\/views\/(\w+)$/);
   if (request.method === "GET" && viewMatch) {
     const [issues, names] = await Promise.all([view(token, repo, viewMatch[1]), themeNames(token, repo)]);
-    return json({ cards: issues.map((i) => toCard(i, names)) });
+    const counts = await chatCounts(token, repo, issues, session.login);
+    return json({ cards: issues.map((i) => toCard(i, names, counts)) });
   }
 
   const chatMatch = url.pathname.match(/^\/api\/issues\/(\d+)\/chat$/);
