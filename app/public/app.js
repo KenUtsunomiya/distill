@@ -141,6 +141,7 @@ const ICONS = {
     ["path", { d: "M14 3.5v4h4" }],
     ["path", { d: "M9 12h6M9 15.5h6" }],
   ],
+  chat: [["path", { d: "M4.5 5.5h15v10h-8l-4.5 4v-4H4.5z" }]],
   heart: [["path", { d: "M12 20.5s-7.5-4.6-9.6-9.2C1 8.2 2.9 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.7 0 5.6 3.7 4.2 6.8-2.1 4.6-9.6 9.2-9.6 9.2z" }]],
   check: [
     ["circle", { cx: "12", cy: "12", r: "9.25", class: "ring" }],
@@ -241,6 +242,15 @@ function deepDiveMark(card) {
   return mark;
 }
 
+// A speech bubble with the number of questions asked about the article in the chat.
+function chatMark(card) {
+  if (!card.chatCount) return null;
+  const label = `${card.chatCount} ${card.chatCount === 1 ? "question" : "questions"} to Claude`;
+  const mark = h("span", { class: "chat-mark", role: "img", "aria-label": label, title: label });
+  mark.append(icon("chat"), h("span", { "aria-hidden": "true" }, card.chatCount));
+  return mark;
+}
+
 function cardFoot(card, el) {
   return h(
     "div",
@@ -267,7 +277,7 @@ function articleCard(card) {
       { class: "meta" },
       card.source && h("span", { class: "source" }, card.source),
       date && h("span", {}, date),
-      deepDiveMark(card),
+      h("span", { class: "meta-end" }, chatMark(card), deepDiveMark(card)),
     ),
     h("h2", { class: "title" }, card.url ? h("a", { href: card.url, target: "_blank", rel: "noopener noreferrer" }, card.title) : card.title),
     card.summary && h("p", { class: "summary" }, card.summary),
@@ -411,6 +421,8 @@ async function ask(input, send, status) {
     input.value = "";
     status.textContent = "";
     chat.turns = [...(chat.turns ?? []), turn];
+    const found = findCard(chat.number);
+    if (found) found.card.chatCount = chat.turns.length;
     chat.polls = 0;
     renderChat({ scroll: true });
     scheduleChatPoll();

@@ -292,7 +292,19 @@ button { font: inherit; color: inherit; }
 .card.clickable:hover { border-color: var(--accent); }
 .card.clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.dd-mark { margin-left: auto; display: inline-flex; align-self: center; }
+.meta-end { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; }
+.meta-end:empty { display: none; }
+.dd-mark { display: inline-flex; align-self: center; }
+
+.chat-mark { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-weight: 500; }
+.chat-mark svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--answer);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
 
 .dd-mark svg {
   width: 20px;
