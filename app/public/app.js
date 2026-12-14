@@ -382,8 +382,12 @@ function chatSection(number) {
     e.preventDefault();
     ask(input, send, status);
   });
+  // Enter sends and Shift+Enter starts a new line. The Enter that confirms an IME
+  // conversion (isComposing, or keyCode 229 in Safari) does not send.
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) form.requestSubmit();
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    form.requestSubmit();
   });
   chat.el = h("aside", { class: "chat card", "aria-label": "Ask Claude" }, h("h2", {}, "Ask Claude"), turns, form);
   loadChat();
@@ -409,7 +413,8 @@ async function loadChat() {
 
 async function ask(input, send, status) {
   const question = input.value.trim();
-  if (!question) return;
+  // Enter can submit the form while a question is still being sent.
+  if (!question || send.disabled) return;
   send.disabled = true;
   status.textContent = "Sending…";
   try {
