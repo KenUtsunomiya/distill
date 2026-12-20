@@ -35,7 +35,11 @@ Appended to the end of the issue body, after `## Summary`:
 ```markdown
 ## Deep dive
 
-### Key points
+### In three lines
+
+- ...
+
+### Why it matters
 
 - ...
 
@@ -64,10 +68,11 @@ Appended to the end of the issue body, after `## Summary`:
 - Pressing a card (anywhere but its links and buttons) opens the article's page, `#/issue/<n>`, with the summary, the whole deep dive and the same buttons. Back, or the browser's back, returns to the list where it was. On the heart tab, while the deep dive is being written, the page says so; on other tabs it shows nothing in its place (a hint to press the heart was removed on 2026-12-06). A deep dive in the card itself, collapsed, was the first version (2026-12-05) and was moved to the page to keep the list short
 - While a card on the heart tab is waiting, the page reloads that tab every 15 seconds, up to 20 times, so the deep dive shows up without a reload by hand
 - On the article page the summary and the deep dive are 16.5px (the list stays at 15.5px), the title 22px as before. Chosen on 2026-12-06 from five sets of sizes laid out on a design canvas
-- The deep dive is laid out for reading, chosen on 2026-12-06 from five designs on a design canvas: line height 2, slight letter spacing, wider gaps, and lists shaped by section (numbered key points, questions as Q1–Q3 cards, dots elsewhere). Japanese names beside the headings were tried and removed the same day. A limit of 36 characters a line was tried and removed the same day: on a wide screen the text filled only the left half of the card
+- The deep dive is laid out for reading, chosen on 2026-12-06 from five designs on a design canvas: line height 2, slight letter spacing, wider gaps, and lists shaped by section (numbered key points, now the three lines, questions as Q1–Q3 cards, dots elsewhere). Japanese names beside the headings were tried and removed the same day. A limit of 36 characters a line was tried and removed the same day: on a wide screen the text filled only the left half of the card
 - The article page is at most 720px wide and centred, so a line holds about 40 characters on any wide screen (it was 50–70 at 1440–1920px). Limiting only the text, to 36 characters, was tried first and left the right half of the card empty. The panes were then widened to 800px with the text kept at 672px (its width in a 720px card), so the extra width is margin on both sides (2026-12-06)
 - The summary, the deep dive and the chat's turns are weight 500, a step heavier than the list (2026-12-06)
 - The routine writes for reading on a phone: one point per bullet in at most 60 characters, sentences of about 50 characters, paragraphs of at most 2 sentences (2026-12-06). Before this, #114's bullets averaged 85 characters and one paragraph ran to 232
+- The first section was 「Key points」, 4–7 facts from the article, until 2026-12-20. The bullets were facts of equal weight with no thesis, carried numbers for their own sake (counts of features, default settings), and split one point into several to stay within 60 characters, so they did not say what the article meant or what it was good for. It became 「In three lines」, exactly three bullets that tell the whole story, and 「Why it matters」, the problems the article's subject solves and what it makes possible. Deep dives written before keep 「Key points」, and the page still numbers it
 - The text is untrusted, so the page builds headings, lists and paragraphs from it as text, never as HTML
 - The summary is now read up to the next `##` heading, so it no longer takes in the deep dive
 

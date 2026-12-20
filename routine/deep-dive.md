@@ -28,9 +28,13 @@ For each issue, oldest first:
    ```markdown
    ## Deep dive
 
-   ### Key points
+   ### In three lines
 
-   - <4–7 bullets: the main claims, findings or techniques, with concrete numbers, names and examples from the article. One point per bullet>
+   - <exactly 3 bullets that together say what the article is about: what it introduces or claims, how it works, and the result. Read alone, the three should tell the whole story>
+
+   ### Why it matters
+
+   - <2–4 bullets on the value of what the article covers (the tool, technique, finding or idea), not of the article itself: which problem it solves, what becomes possible that was not before, and for whom. Start each bullet with the problem or the new ability, and back it with a number or an example from the article when there is one>
 
    ### Background
 
@@ -47,9 +51,11 @@ For each issue, oldest first:
 
    Use only `###` headings, `-` bullets and plain paragraphs: no tables, code blocks, images, links or HTML. The reader shows this text as is
 
+   Keep the two first sections apart: 「In three lines」 says what it is, 「Why it matters」 says what it is good for. Leave out numbers and details that support neither, such as counts of features or default settings
+
    Write so it reads easily on a phone:
 
-   - One point per bullet, in at most 60 characters. Split a bullet that joins a problem, a mechanism and a result, rather than packing them into one
+   - One point per bullet, in at most 60 characters. Split a bullet that joins a problem, a mechanism and a result, rather than packing them into one. 「In three lines」 is the exception: it keeps exactly three, so choose what each line says rather than splitting it
    - Sentences of at most about 50 characters. End one sentence and start the next instead of chaining clauses with 「〜し、〜して、〜ため」
    - Concrete words over abstract ones: name the thing, the number or the example instead of 「実践的な答え」「基本である」
    - Write in the plain style (だ・である)
