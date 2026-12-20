@@ -244,6 +244,10 @@ button { font: inherit; color: inherit; }
   color: var(--accent-text);
 }
 
+.filters .count { margin-left: 5px; }
+
+.filters button[aria-pressed="true"] .count { color: inherit; opacity: 0.8; }
+
 /* ---- Cards ---- */
 
 .card {
