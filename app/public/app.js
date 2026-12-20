@@ -194,10 +194,11 @@ function buttonsFor(card, el) {
 // The deep dive is written by a routine started when the article is marked
 // want. It is untrusted text with only "### " headings, "- " bullets and
 // paragraphs, so it is built into elements as text, never parsed as HTML.
-// Lists take their form from their section: numbered key points, questions as
-// Q cards, dots elsewhere. Chosen on 2026-12-06 (docs/deep-dive-design.md).
+// Lists take their form from their section: the three lines numbered (and the
+// key points of deep dives written before 2026-12-20), questions as Q cards,
+// dots elsewhere. Chosen on 2026-12-06 (docs/deep-dive-design.md).
 function deepDiveList(section) {
-  if (section === "Key points") return h("ol", { class: "dd-list dd-num", role: "list" });
+  if (section === "In three lines" || section === "Key points") return h("ol", { class: "dd-list dd-num", role: "list" });
   if (section === "Questions to think about") return h("ul", { class: "dd-list dd-q", role: "list" });
   return h("ul", { class: "dd-list dd-dot", role: "list" });
 }
