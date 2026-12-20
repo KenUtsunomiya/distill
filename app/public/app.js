@@ -101,6 +101,9 @@ async function run(card, action, el, { isUndo = false } = {}) {
   el?.classList.add("leaving");
   el?.querySelectorAll("button").forEach((b) => (b.disabled = true));
   await new Promise((r) => setTimeout(r, 180));
+  // Checking off the article on its own page means I am done with it: go back
+  // to the To read list for the next one.
+  if (action === "done" && !isUndo && state.detail === card.number) leaveDetailFor("toread");
   moveLocal(card, action);
   render();
   try {
@@ -310,6 +313,23 @@ function openDetail(number) {
 function closeDetail() {
   if (openedFromList) history.back();
   else location.hash = "";
+}
+
+// Show the list of `view` in place of the article page. Opened from a list, the
+// page's history entry is left with Back, and the hashchange handler restores
+// the list's scroll position.
+let returningToList = false;
+
+function leaveDetailFor(view) {
+  state.view = view;
+  state.detail = null;
+  if (openedFromList) {
+    returningToList = true;
+    history.back();
+  } else {
+    history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo({ top: 0 });
+  }
 }
 
 function routeFromHash() {
@@ -634,7 +654,8 @@ for (const tab of document.querySelectorAll(".tabs button")) {
 }
 
 window.addEventListener("hashchange", () => {
-  const wasDetail = state.detail != null;
+  const wasDetail = state.detail != null || returningToList;
+  returningToList = false;
   routeFromHash();
   render();
   if (state.detail != null) window.scrollTo({ top: 0 });
