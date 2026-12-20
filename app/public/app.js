@@ -545,16 +545,20 @@ function digestCard(card) {
 function renderFilters(cards) {
   const box = $("filters");
   const themes = new Map();
-  for (const c of cards) for (const t of c.themes) themes.set(t.slug, t.name);
+  const counts = new Map();
+  for (const c of cards) for (const t of c.themes) {
+    themes.set(t.slug, t.name);
+    counts.set(t.slug, (counts.get(t.slug) ?? 0) + 1);
+  }
   if (themes.size < 2) {
     box.hidden = true;
     state.theme = null;
     return;
   }
   if (state.theme && !themes.has(state.theme)) state.theme = null;
-  const chip = (slug, name) =>
-    h("button", { type: "button", "aria-pressed": String(state.theme === slug), onclick: () => { state.theme = slug; render(); } }, name);
-  box.replaceChildren(chip(null, "All"), ...[...themes].map(([slug, name]) => chip(slug, name)));
+  const chip = (slug, name, n) =>
+    h("button", { type: "button", "aria-pressed": String(state.theme === slug), onclick: () => { state.theme = slug; render(); } }, name, h("span", { class: "count" }, String(n)));
+  box.replaceChildren(chip(null, "All", cards.length), ...[...themes].map(([slug, name]) => chip(slug, name, counts.get(slug))));
   box.hidden = false;
 }
 
