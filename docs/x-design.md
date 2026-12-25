@@ -175,7 +175,7 @@ URL: https://x.com/example_dev/status/1862000000000000000
 1. Create an app in the X developer console, buy pay-per-use credits, and keep the Bearer token in 1Password
 2. `npx wrangler secret put X_BEARER_TOKEN`
 3. Generate the routine token (`openssl rand -base64 32`), keep it in 1Password, put it in the Worker with `npx wrangler secret put ROUTINE_TOKEN`, and in the routine's environment as `DISTILL_ROUTINE_TOKEN`
-4. Create a KV namespace for the posts (`npx wrangler kv namespace create X_POSTS`) and add it and the Cron Trigger to `wrangler.jsonc`
+4. Create a KV namespace for the posts (`npx wrangler kv namespace create X_POSTS`) and add it, the Cron Trigger and the two secrets' names (`secrets.required`) to `wrangler.jsonc`
 5. Add `x_accounts` to `config/sources.yaml`
 
 ## Steps to build

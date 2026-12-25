@@ -112,6 +112,8 @@ The same as the first version, plus sign-in.
 - The local server (`app/server.mjs`) is removed
 - Local development: `npx wrangler dev` with a `.dev.vars` file for the client secret. `.dev.vars` is ignored by git
 - Deployment: Cloudflare Workers Builds, connected to this repository, deploys `app/` when a push to main changes a file under `app/`. Pushes that change only other files, and pushes to other branches, build nothing. Cloudflare reads the repository through its own GitHub integration, so no Cloudflare token is stored on GitHub
+- Infrastructure as code: `app/wrangler.jsonc` is the source of truth for the Cloudflare settings, and what it cannot hold is listed in [app/README.md](../app/README.md#cloudflare-settings). Terraform was considered and not used (2026-12-25): it would add only the KV namespace, needs its state and an API token kept somewhere, and its Cloudflare provider (v5.30.0) has no resource for Workers Builds. Reconsider it if DNS, Zero Trust or other Cloudflare products come into use
+- Preview URLs are off, so old versions of the Worker are not public
 - Free plans of Workers and KV are enough
 
 ## Setup, done by hand once
