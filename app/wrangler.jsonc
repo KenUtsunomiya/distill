@@ -1,9 +1,14 @@
 // Cloudflare Worker for the distill reader. See docs/reader-design.md.
+// This file is the source of truth: change settings here, not in the dashboard.
+// What it cannot hold is listed in README.md, "Cloudflare settings".
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "distill-reader",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // Served on workers.dev only. Preview URLs would leave every old version public.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -15,11 +20,14 @@
     { "binding": "SESSIONS", "id": "fccca8ecfb2f490ca24bfea5b85f4661" }
   ],
   "vars": {
-    // The GitHub App's client id (not a secret). The client secret is a Worker
-    // secret: `npx wrangler secret put GITHUB_CLIENT_SECRET`.
+    // The GitHub App's client id (not a secret). The client secret is
+    // declared under "secrets" below.
     "GITHUB_CLIENT_ID": "Iv23liBiA2k5AgfukvDY",
     "ALLOWED_LOGIN": "KenUtsunomiya",
     "REPO": "KenUtsunomiya/distill"
   },
+  // Names only. A deploy fails when one is not set. Set the value with
+  // `npx wrangler secret put <name>`.
+  "secrets": { "required": ["GITHUB_CLIENT_SECRET"] },
   "observability": { "enabled": true }
 }
