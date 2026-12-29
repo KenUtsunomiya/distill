@@ -76,6 +76,7 @@ Appended to the end of the issue body, after `## Summary`:
 - 「Why it matters」 was 2–4 bullets of at most 60 characters, each starting with a problem or a new ability, until 2026-12-29. The limit split each argument into fragments and the opening invited lists of features: #390 had eight bullets on what one can write in Dogwood, half of them repeating the three lines, and none on what goes wrong without it. It is now 2–3 bullets, each a whole argument from the problem to what changes, with the cost or limit last when the article states one. The routine checks the section before writing it to the issue
 - All character limits (60 a bullet, about 50 a sentence) were removed on 2026-12-29: they made the routine cut reasoning to fit. The number of bullets keeps the text short instead
 - 「Background」 comes before 「Why it matters」 since 2026-12-29, so the problem is known before the reasons. The first run with the new rules, on #390, repeated the costs in both 「In three lines」 and 「Why it matters」 and gave a pitfall in writing policies as a reason, so costs now go only in 「Why it matters」 and tips are not reasons
+- The text is about the subject, never about the article (「記事は述べる」「記事の例では」), since 2026-12-29. A view or result that belongs to someone is given to them by name, such as AWS, not to the article
 - The text is untrusted, so the page builds headings, lists and paragraphs from it as text, never as HTML
 - The summary is now read up to the next `##` heading, so it no longer takes in the deep dive
 
