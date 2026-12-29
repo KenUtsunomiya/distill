@@ -59,7 +59,8 @@ Themes are not limited to AI.
 
 ## Recording selections
 
-- Only mark the articles I want to read. Adding the `want` label to an article's issue is the mark
+- Mark the articles I want to read with the `want` label, and the ones I am not interested in with `not-interested`
+  - Until 2026-12-29 only `want` was a mark, and the routine closed everything else as `stale` the next morning. That mixed articles I had no time for with ones I did not want, so `stale` could not be used to tune what gets fetched
   - At first the mark was moving it to the "To read" column on the kanban board. The cloud routine cannot read the board's columns without storing a token in the cloud, so it changed to a label on 2026-11-21
 - At first, do not record why I picked or skipped an article. Keeping the daily effort low, so that I keep doing it, comes first
 - As selections accumulate, trends such as the blogs I often pick or the themes I always skip will show, and I can adjust the themes I fetch
@@ -87,10 +88,12 @@ Themes are not limited to AI.
 | New | none | open |
 | To read | `want` | open |
 | Read | `want` | closed (completed) |
-| Skipped | `stale` | closed (not planned) |
+| Not interested | `not-interested` | closed (not planned) |
+| Closed by the routine, until 2026-12-29 | `stale` | closed (not planned) |
 
-- New articles from the previous day that I did not mark `want` are labeled `stale` and closed by the next morning's routine
-- To tell skipped articles apart from read ones, they differ in both the close reason and the `stale` label
+- New articles stay open until I mark them. No mark means I have not decided, often for lack of time, and says nothing about interest
+- To tell articles I am not interested in apart from read ones, they differ in both the close reason and the label
+- `stale` is no longer added. The old ones keep it, and are not counted as not interested
 - Articles marked `want` stay open until I finish reading them
 
 ## Operation

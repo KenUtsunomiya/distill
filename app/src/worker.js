@@ -272,7 +272,7 @@ function parseDigest(body) {
 }
 
 function toCard(issue, names, counts = {}) {
-  const labels = issue.labels.map((l) => (typeof l === "string" ? l : l.name));
+  const labels = labelNames(issue);
   const digest = labels.includes("aws-digest");
   return {
     number: issue.number,
@@ -306,11 +306,23 @@ async function view(token, repo, name) {
   throw new HttpError(404, "unknown view");
 }
 
+const labelNames = (issue) => issue.labels.map((l) => (typeof l === "string" ? l : l.name));
+
+// `issue` is the issue as it is now. Label and state change in one request where
+// both do, so an article is never left with only half of the mark.
 const actions = {
   want: (t, repo, n) => github(t, `/repos/${repo}/issues/${n}/labels`, { method: "POST", body: { labels: ["want"] } }),
   unwant: (t, repo, n) => github(t, `/repos/${repo}/issues/${n}/labels/want`, { method: "DELETE" }),
   done: (t, repo, n) => github(t, `/repos/${repo}/issues/${n}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } }),
   reopen: (t, repo, n) => github(t, `/repos/${repo}/issues/${n}`, { method: "PATCH", body: { state: "open" } }),
+  dismiss: (t, repo, n, issue) => {
+    const labels = [...labelNames(issue).filter((l) => l !== "want" && l !== "not-interested"), "not-interested"];
+    return github(t, `/repos/${repo}/issues/${n}`, { method: "PATCH", body: { state: "closed", state_reason: "not_planned", labels } });
+  },
+  restore: (t, repo, n, issue) => {
+    const labels = labelNames(issue).filter((l) => l !== "not-interested");
+    return github(t, `/repos/${repo}/issues/${n}`, { method: "PATCH", body: { state: "open", labels } });
+  },
 };
 
 // ---- Chat (docs/chat-design.md) ----------------------------------------------
@@ -419,8 +431,8 @@ async function api(request, env, url) {
   if (request.method === "POST" && actionMatch && Object.hasOwn(actions, actionMatch[2])) {
     requireSameOrigin(request);
     const number = Number(actionMatch[1]);
-    await articleIssue(token, repo, number);
-    await actions[actionMatch[2]](token, repo, number);
+    const issue = await articleIssue(token, repo, number);
+    await actions[actionMatch[2]](token, repo, number, issue);
     return json({ ok: true });
   }
 

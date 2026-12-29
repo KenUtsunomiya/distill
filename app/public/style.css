@@ -248,6 +248,10 @@ button { font: inherit; color: inherit; }
 
 .filters button[aria-pressed="true"] .count { color: inherit; opacity: 0.8; }
 
+/* The day of delivery, above its articles on New. */
+.day { margin: 28px 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.day:first-child { margin-top: 0; }
+
 /* ---- Cards ---- */
 
 .card {
@@ -535,6 +539,9 @@ button { font: inherit; color: inherit; }
 /* Heart: want */
 .heart:hover, .heart[aria-pressed="true"] { color: var(--heart); }
 .heart[aria-pressed="true"] svg { fill: currentColor; }
+
+/* Cross: not interested */
+.cross:hover { color: var(--text); }
 
 /* Check: read. Filled, it is a solid accent circle with a dark tick. */
 .check:hover { color: var(--accent-ink); }

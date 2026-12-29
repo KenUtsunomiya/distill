@@ -4,7 +4,7 @@
 const views = ["today", "toread", "done"];
 const articles = (n) => `${n} ${n === 1 ? "article" : "articles"}`;
 const leads = {
-  today: (n) => `${articles(n)} waiting for you. Articles without a heart are closed at 8:00 tomorrow morning.`,
+  today: (n) => `${articles(n)} waiting for you. They stay here until you mark them.`,
   toread: (n) => `${articles(n)} to read. Check each one off when you finish it.`,
   done: (n) => `${articles(n)} read recently.`,
 };
@@ -39,6 +39,13 @@ function formatDate(s) {
   const d = new Date(s.length === 10 ? `${s}T00:00:00` : s);
   if (Number.isNaN(d.getTime())) return s;
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+// The local date the article was delivered on, as YYYY-MM-DD.
+function deliveryDay(card) {
+  const d = new Date(card.createdAt);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 // ---- Data ----
@@ -82,11 +89,14 @@ function showSignIn() {
 
 // ---- Actions (optimistic, with undo) ----
 
+// `null` is outside every tab: dismissed articles are not listed anywhere.
 const moves = {
   want: { from: "today", to: "toread", undo: "unwant", message: "Added to To read" },
   unwant: { from: "toread", to: "today", undo: "want", message: "Moved back to New" },
   done: { from: "toread", to: "done", undo: "reopen", message: "Moved to Read" },
   reopen: { from: "done", to: "toread", undo: "done", message: "Moved back to To read" },
+  dismiss: { from: "today", to: null, undo: "restore", message: "Marked as not interested" },
+  restore: { from: null, to: "today", undo: "dismiss", message: "Moved back to New" },
 };
 
 function moveLocal(card, action) {
@@ -101,9 +111,9 @@ async function run(card, action, el, { isUndo = false } = {}) {
   el?.classList.add("leaving");
   el?.querySelectorAll("button").forEach((b) => (b.disabled = true));
   await new Promise((r) => setTimeout(r, 180));
-  // Checking off the article on its own page means I am done with it: go back
-  // to the To read list for the next one.
-  if (action === "done" && !isUndo && state.detail === card.number) leaveDetailFor("toread");
+  // Checking off or dismissing the article on its own page means I am done with
+  // it: go back to the list it came from for the next one.
+  if ((action === "done" || action === "dismiss") && !isUndo && state.detail === card.number) leaveDetailFor(moves[action].from);
   moveLocal(card, action);
   render();
   try {
@@ -150,6 +160,7 @@ const ICONS = {
     ["circle", { cx: "12", cy: "12", r: "9.25", class: "ring" }],
     ["path", { d: "M8 12.4l2.7 2.7L16.2 9.4", class: "tick" }],
   ],
+  cross: [["path", { d: "M6 6l12 12M18 6L6 18" }]],
 };
 
 function icon(name) {
@@ -180,13 +191,14 @@ function markButton(card, el, { kind, on, onAction, offAction, onLabel, offLabel
 }
 
 // Heart = want (outlined on New, filled on the heart tab). Check = read (open on
-// the heart tab, filled on the check tab).
+// the heart tab, filled on the check tab). Cross = not interested (New only).
 function buttonsFor(card, el) {
   const heart = (on) =>
     markButton(card, el, { kind: "heart", on, onAction: "want", offAction: "unwant", onLabel: "Remove from To read", offLabel: "To read" });
   const check = (on) =>
     markButton(card, el, { kind: "check", on, onAction: "done", offAction: "reopen", onLabel: "Move back to To read", offLabel: "Mark as read" });
-  if (state.view === "today") return [heart(false)];
+  const cross = () => markButton(card, el, { kind: "cross", on: false, onAction: "dismiss", offLabel: "Not interested" });
+  if (state.view === "today") return [cross(), heart(false)];
   if (state.view === "toread") return [heart(true), check(false)];
   return [check(true)];
 }
@@ -621,8 +633,11 @@ function renderList() {
     return;
   }
 
-  // Articles first, newest first; digests after them.
+  // Articles first, newest first; digests after them. New keeps every article
+  // until it is marked, so there the days of delivery come first, latest on top.
+  const byDay = state.view === "today";
   const sorted = [...data].sort((a, b) => {
+    if (byDay && deliveryDay(a) !== deliveryDay(b)) return deliveryDay(b).localeCompare(deliveryDay(a));
     if (a.kind !== b.kind) return a.kind === "digest" ? 1 : -1;
     return (b.published ?? b.createdAt).localeCompare(a.published ?? a.createdAt);
   });
@@ -635,7 +650,16 @@ function renderList() {
     list.replaceChildren(h("p", { class: "empty" }, empties[state.view]));
     return;
   }
-  list.replaceChildren(...shown.map((c) => (c.kind === "digest" ? digestCard(c) : articleCard(c))));
+  const out = [];
+  let day = null;
+  for (const c of shown) {
+    if (byDay && deliveryDay(c) !== day) {
+      day = deliveryDay(c);
+      out.push(h("h2", { class: "day" }, formatDate(day)));
+    }
+    out.push(c.kind === "digest" ? digestCard(c) : articleCard(c));
+  }
+  list.replaceChildren(...out);
 }
 
 for (const tab of document.querySelectorAll(".tabs button")) {

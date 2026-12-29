@@ -86,7 +86,7 @@ feeds:
     url: https://tech.layerx.co.jp/feed
 
 # AWS feature announcements. Not delivered one by one: the routine puts the on-theme ones
-# into one digest issue per day (routine/prompt.md, step 5).
+# into one digest issue per day (routine/prompt.md, step 4).
 aws_whats_new:
   url: https://aws.amazon.com/about-aws/whats-new/recent/feed/
 
