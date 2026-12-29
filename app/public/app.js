@@ -113,7 +113,7 @@ async function run(card, action, el, { isUndo = false } = {}) {
   await new Promise((r) => setTimeout(r, 180));
   // Checking off or dismissing the article on its own page means I am done with
   // it: go back to the list it came from for the next one.
-  if ((action === "done" || action === "dismiss") && !isUndo && state.detail === card.number) leaveDetailFor(moves[action].from);
+  if ((action === "done" || action === "dismiss") && !isUndo && state.detail === card.number) leaveDetail();
   moveLocal(card, action);
   render();
   try {
@@ -322,6 +322,9 @@ function findCard(number) {
 
 let listScroll = 0;
 let openedFromList = false;
+// The tab to go back to from the article page. state.view cannot tell: there it
+// follows the card, which changes tabs when it is marked. Null on the list.
+let listView = null;
 
 function openDetail(number) {
   listScroll = window.scrollY;
@@ -334,13 +337,14 @@ function closeDetail() {
   else location.hash = "";
 }
 
-// Show the list of `view` in place of the article page. Opened from a list, the
+// Show the list in place of the article page. Opened from a list, the
 // page's history entry is left with Back, and the hashchange handler restores
 // the list's scroll position.
 let returningToList = false;
 
-function leaveDetailFor(view) {
-  state.view = view;
+function leaveDetail() {
+  state.view = listView ?? state.view;
+  listView = null;
   state.detail = null;
   if (openedFromList) {
     returningToList = true;
@@ -368,6 +372,8 @@ function renderDetail() {
     list.replaceChildren(back, loading ? h("div", { class: "skeleton" }) : h("p", { class: "empty" }, "This article is not in any tab."));
     return;
   }
+  // Opened by its URL, the page goes back to the tab the card was in at first.
+  listView ??= found.view;
   // The buttons depend on the tab, so the page follows the card's tab.
   state.view = found.view;
   const card = found.card;
@@ -708,6 +714,7 @@ for (const tab of document.querySelectorAll(".tabs button")) {
       history.replaceState(null, "", location.pathname + location.search);
       state.detail = null;
       openedFromList = false;
+      listView = null;
     }
     render();
     window.scrollTo({ top: 0 });
@@ -718,6 +725,10 @@ window.addEventListener("hashchange", () => {
   const wasDetail = state.detail != null || returningToList;
   returningToList = false;
   routeFromHash();
+  if (state.detail == null) {
+    state.view = listView ?? state.view;
+    listView = null;
+  } else if (!wasDetail) listView = state.view;
   render();
   if (state.detail != null) window.scrollTo({ top: 0 });
   else if (wasDetail) {
