@@ -81,8 +81,8 @@ Then open http://localhost:8787. `.dev.vars` and the local KV data in `.wrangler
 
 | Tab | Shows | Buttons |
 |---|---|---|
-| New | Open `article` issues without `want`, by day of delivery | Cross: add `not-interested` and close as not planned / heart: add `want` |
+| New | Open `article` issues without `want`, by day of delivery | Thumbs down: add `not-interested` and close as not planned / heart: add `want` |
 | Heart (読みたい) | Open issues with `want` | Check: close as completed / filled heart: remove `want` |
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
-Every button can be undone from the message that appears at the bottom. An article dismissed with the cross is in no tab; to bring it back later, remove `not-interested` and reopen the issue on GitHub.
+Every button can be undone from the message that appears at the bottom. An article dismissed with the thumbs down is in no tab; to bring it back later, remove `not-interested` and reopen the issue on GitHub.
