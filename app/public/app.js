@@ -155,6 +155,7 @@ const ICONS = {
     ["path", { d: "M9 12h6M9 15.5h6" }],
   ],
   chat: [["path", { d: "M4.5 5.5h15v10h-8l-4.5 4v-4H4.5z" }]],
+  close: [["path", { d: "M6 6l12 12M18 6L6 18" }]],
   heart: [["path", { d: "M12 20.5s-7.5-4.6-9.6-9.2C1 8.2 2.9 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.7 0 5.6 3.7 4.2 6.8-2.1 4.6-9.6 9.2-9.6 9.2z" }]],
   check: [
     ["circle", { cx: "12", cy: "12", r: "9.25", class: "ring" }],
@@ -386,8 +387,11 @@ function renderDetail() {
     cardFoot(card, () => null),
   );
   // The article column is narrower than the list, so lines stay about 40 characters long.
-  // The chat has its own pane beside it on wide screens, and goes below it on narrow ones.
-  if (card.kind !== "article") return list.replaceChildren(h("div", { class: "detail-page" }, back, article));
+  // The chat stays closed until its button is pressed. Open, it has its own pane beside the
+  // article on wide screens, and goes below it on narrow ones.
+  if (card.kind !== "article" || chatOpen !== card.number) {
+    return list.replaceChildren(h("div", { class: "detail-page" }, back, article, card.kind === "article" && chatOpener(card)));
+  }
   document.documentElement.style.setProperty("--top-h", `${document.querySelector(".top").offsetHeight}px`);
   list.replaceChildren(h("div", { class: "detail-page with-chat" }, back, h("div", { class: "detail-layout" }, article, chatSection(card.number))));
 }
@@ -398,6 +402,31 @@ function renderDetail() {
 // in about 30 seconds. The section is kept per issue and moved into each new
 // rendering of the page, so a question being typed survives re-renders.
 const chat = { number: null, el: null, turns: undefined, error: null, timer: null, polls: 0, paused: false };
+
+// The issue whose chat pane is open, if any: every other article starts with it closed.
+let chatOpen = null;
+
+function chatOpener(card) {
+  const button = h("button", { class: "btn primary chat-open", type: "button", onclick: () => openChat(card.number) });
+  button.append(icon("chat"), "Ask Claude");
+  if (card.chatCount) button.append(h("span", { class: "chat-open-count" }, String(card.chatCount)));
+  return button;
+}
+
+function openChat(number) {
+  chatOpen = number;
+  render();
+  const box = chat.el.querySelector(".chat-turns");
+  box.scrollTop = box.scrollHeight;
+  // On narrow screens the pane is below the article, and the focus scrolls to it.
+  chat.el.querySelector(".chat-input").focus();
+}
+
+function closeChat() {
+  chatOpen = null;
+  render();
+  document.querySelector(".chat-open")?.focus();
+}
 
 function chatSection(number) {
   if (chat.number === number && chat.el) {
@@ -427,7 +456,9 @@ function chatSection(number) {
     e.preventDefault();
     form.requestSubmit();
   });
-  chat.el = h("aside", { class: "chat card", "aria-label": "Ask Claude" }, h("h2", {}, "Ask Claude"), turns, form);
+  const close = h("button", { class: "chat-close", type: "button", "aria-label": "Close chat", title: "Close chat", onclick: closeChat });
+  close.append(icon("close"));
+  chat.el = h("aside", { class: "chat card", "aria-label": "Ask Claude" }, h("div", { class: "chat-head" }, h("h2", {}, "Ask Claude"), close), turns, form);
   loadChat();
   return chat.el;
 }
