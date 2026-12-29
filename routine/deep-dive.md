@@ -30,15 +30,15 @@ For each issue, oldest first:
 
    ### In three lines
 
-   - <exactly 3 bullets that together say what the article is about: what it introduces or claims, how it works, and the result. Read alone, the three should tell the whole story>
-
-   ### Why it matters
-
-   - <2–3 bullets, each a complete argument for why a practitioner should care; see 「Why it matters」 below>
+   - <exactly 3 bullets that together say what the article is about: what it introduces or claims, how it works, and the result. Read alone, the three should tell the whole story. Leave costs and limits to 「Why it matters」>
 
    ### Background
 
    <1–2 paragraphs of at most 2 sentences each: the problem the article addresses and the context needed to follow it>
+
+   ### Why it matters
+
+   - <2–3 bullets, each a complete argument for why a practitioner should care; see 「Why it matters」 below>
 
    ### How it relates to the themes
 
@@ -53,11 +53,12 @@ For each issue, oldest first:
 
    「Why it matters」 is the section I use to decide whether the subject is worth my time. It is about the tool, technique, finding or idea the article covers, not about the article. Before writing it, work out for yourself: what do people do today without this, what goes wrong or costs them when they do, and what do they now do differently? Then write it so that:
 
-   - Each bullet carries one argument from start to end, in 2–3 sentences: the situation and what goes wrong in it, then what changes. Never split one argument over several bullets
+   - Each bullet carries one argument from start to end, in as many sentences as it needs: the situation and what goes wrong in it, then what changes. Never split one argument over several bullets
    - The first bullet is the strongest reason. The others give different reasons, not further examples of the first. Two good bullets are better than three with a weak one
    - It argues from consequences, not features. 「〜と書ける」「〜に対応する」 only says what the thing does: go on to what that prevents, saves or makes possible, in a concrete scene from the article
-   - It repeats nothing from 「In three lines」. If a bullet would fit there, it is a description, so rewrite or drop it
-   - If the article states a cost or limit that decides who should use the thing, the last bullet says when it pays off and when it does not
+   - A tip or pitfall in using the thing is not a reason it matters. Leave it out, or use it in 「Questions to think about」
+   - It repeats nothing from 「In three lines」 or 「Background」. If a bullet would fit there, it is a description, so rewrite or drop it
+   - If the article states a cost or limit that decides who should use the thing, the last bullet says when it pays off and when what people use today is enough
    - Every claim comes from the article or follows directly from it. Do not invent numbers, or present the author's hopes as results. If the article gives little reason to care, say so plainly in one bullet
 
    Leave out numbers and details that support no point in any section, such as counts of features or default settings
