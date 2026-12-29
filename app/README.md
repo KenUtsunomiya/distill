@@ -6,6 +6,7 @@ A page for reading the article issues the routine delivers and marking them with
 
 - `src/worker.js`: the Worker. Sign-in, sessions in KV, and the API the page calls
 - `public/`: the page, its styles, the icon and the web app manifest
+- `eslint.config.js`: lint rules
 - `wrangler.jsonc`: Worker settings, the source of truth for Cloudflare. The GitHub App's client id and the KV namespace id go here
 
 ## Cloudflare settings
@@ -26,7 +27,11 @@ These cannot be written in the file, so they are recorded here. When one changes
 | Workers Builds: build watch paths | Include `app/*` only | Setup step 5 |
 | Workers Builds: non-production branch builds | Off | Setup step 5 |
 
-To check the file without deploying, run `npx wrangler deploy --dry-run`.
+To check the file without deploying, run `npm run check`.
+
+## Checks
+
+Every pull request runs `npm run lint` (ESLint) and `npm run check` (a dry-run deploy) in GitHub Actions. The `check` job is required by the `protect-main` ruleset, because Cloudflare deploys main without waiting for Actions.
 
 ## One-time setup
 
