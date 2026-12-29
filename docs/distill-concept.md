@@ -61,6 +61,7 @@ Themes are not limited to AI.
 
 - Mark the articles I want to read with the `want` label, and the ones I am not interested in with `not-interested`
   - Until 2026-12-29 only `want` was a mark, and the routine closed everything else as `stale` the next morning. That mixed articles I had no time for with ones I did not want, so `stale` could not be used to tune what gets fetched
+  - The routine keeps what the marks say in a memo and drops the kinds of article I keep turning down ([routine-design.md](routine-design.md#preferences-memo), 2026-12-29)
   - At first the mark was moving it to the "To read" column on the kanban board. The cloud routine cannot read the board's columns without storing a token in the cloud, so it changed to a label on 2026-11-21
 - At first, do not record why I picked or skipped an article. Keeping the daily effort low, so that I keep doing it, comes first
 - As selections accumulate, trends such as the blogs I often pick or the themes I always skip will show, and I can adjust the themes I fetch

@@ -115,7 +115,7 @@ A new kind of candidate in step 1 of [routine/prompt.md](../routine/prompt.md), 
 2. **Choose what to deliver for each post**:
    - If the post links to an article, the article is the candidate. Open it and judge it like any other article. The issue is the article's, with the post noted as where it was found
    - Otherwise the post itself is the candidate, when it has substance on a theme on its own: a thread, a finding, a how-to. Short reactions, announcements without technical content and promotion are dropped
-3. **Narrow down**: the same as articles: duplicates by `URL:`, off-theme, low quality. A post is reachable if the Worker returned it; x.com pages are not opened, since they need sign-in
+3. **Narrow down**: the same as articles: duplicates by `URL:`, off-theme, low quality, not to my taste. A post is reachable if the Worker returned it; x.com pages are not opened, since they need sign-in
 4. **Create issues** in the formats below
 5. **Report**: the number of posts read, the number of issues created from X, and any accounts that failed
 
