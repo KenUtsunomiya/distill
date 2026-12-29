@@ -160,7 +160,8 @@ const ICONS = {
     ["circle", { cx: "12", cy: "12", r: "9.25", class: "ring" }],
     ["path", { d: "M8 12.4l2.7 2.7L16.2 9.4", class: "tick" }],
   ],
-  cross: [["path", { d: "M6 6l12 12M18 6L6 18" }]],
+  // From Tabler Icons (MIT).
+  thumbdown: [["path", { d: "M7 13V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h3a4 4 0 0 1 4 4v1a2 2 0 0 0 4 0v-5h3a2 2 0 0 0 2-2l-1-5a2 3 0 0 0-2-2h-7a3 3 0 0 0-3 3" }]],
 };
 
 function icon(name) {
@@ -191,14 +192,14 @@ function markButton(card, el, { kind, on, onAction, offAction, onLabel, offLabel
 }
 
 // Heart = want (outlined on New, filled on the heart tab). Check = read (open on
-// the heart tab, filled on the check tab). Cross = not interested (New only).
+// the heart tab, filled on the check tab). Thumbs down = not interested (New only).
 function buttonsFor(card, el) {
   const heart = (on) =>
     markButton(card, el, { kind: "heart", on, onAction: "want", offAction: "unwant", onLabel: "Remove from To read", offLabel: "To read" });
   const check = (on) =>
     markButton(card, el, { kind: "check", on, onAction: "done", offAction: "reopen", onLabel: "Move back to To read", offLabel: "Mark as read" });
-  const cross = () => markButton(card, el, { kind: "cross", on: false, onAction: "dismiss", offLabel: "Not interested" });
-  if (state.view === "today") return [cross(), heart(false)];
+  const thumbDown = () => markButton(card, el, { kind: "thumbdown", on: false, onAction: "dismiss", offLabel: "Not interested" });
+  if (state.view === "today") return [thumbDown(), heart(false)];
   if (state.view === "toread") return [heart(true), check(false)];
   return [check(true)];
 }

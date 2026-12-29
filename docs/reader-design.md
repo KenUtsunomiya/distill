@@ -98,14 +98,14 @@ The same as the first version, plus sign-in.
 
 | Tab | Shows | Buttons |
 |---|---|---|
-| New | Open `article` issues without `want`, by day of delivery | Cross: add `not-interested` and close as not planned / heart: add `want` |
+| New | Open `article` issues without `want`, by day of delivery | Thumbs down: add `not-interested` and close as not planned / heart: add `want` |
 | Heart (読みたい) | Open issues with `want` | Check: close as completed / filled heart: remove `want` |
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
 - Each article is a card with its source, date, title (linked to the article), themes and summary. Pressing a card opens the article's page (`#/issue/<n>`), which also shows the deep dive the deep-dive routine writes; the card is marked when the deep dive is there or still being written ([deep-dive-design.md](deep-dive-design.md)). The AWS digest shows its announcements as links grouped by theme
 - A "Read with Claude" link on each card opened claude.ai with a prompt about the article, from 2026-12-05. claude.ai ignores `?q=` on project pages, so it ended up copying the prompt for me to paste. It was removed the same day, once the deep dive gave the summary without any step by hand
 - Every button can be undone from the message that appears afterwards
-- The cross was added on 2026-12-29, when the routine stopped closing unmarked articles. New now keeps every article until it is marked, so it is split by day of delivery, latest first. Dismissed articles are in no tab: once the message is gone, bring one back by removing the label and reopening the issue on GitHub
+- The thumbs down was added on 2026-12-29 (as a cross at first, which looked like "close" or "delete"; chosen the same day from twelve icons), when the routine stopped closing unmarked articles. New now keeps every article until it is marked, so it is split by day of delivery, latest first. Dismissed articles are in no tab: once the message is gone, bring one back by removing the label and reopening the issue on GitHub
 - Without a session, the page shows only the sign-in button. The header shows the signed-in login and a sign-out button
 - It can be added to a phone's home screen (a web app manifest and an icon)
 
