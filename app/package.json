@@ -5,9 +5,14 @@
   "description": "Reader page for distill's article issues, on Cloudflare Workers",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "lint": "eslint --max-warnings 0 .",
+    "check": "wrangler deploy --dry-run"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
     "wrangler": "4.158.0"
   }
 }

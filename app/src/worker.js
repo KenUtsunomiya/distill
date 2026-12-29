@@ -171,7 +171,7 @@ async function sessionToken(request, env) {
     session = { ...session, ...tokensFrom(await tokenRequest(env, { grant_type: "refresh_token", refresh_token: session.refresh })) };
     await saveSession(env, id, session);
     return session;
-  } catch (e) {
+  } catch {
     // Another request may have used the refresh token first. Take its result.
     const latest = await loadSession(env, id);
     if (latest && latest.accessExp - 60_000 > Date.now()) return latest;
