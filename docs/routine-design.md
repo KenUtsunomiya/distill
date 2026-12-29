@@ -7,9 +7,10 @@ How to build MVP 1 of the [concept](distill-concept.md) with a Claude Code cloud
 The routine runs every day at 8:00 JST and does the following, in order.
 
 1. Collects candidates from the RSS feeds and the sites without feeds in [config/sources.yaml](../config/sources.yaml)
-2. Drops candidates that do not match a theme, were delivered before, or whose links do not open
-3. Creates one issue per remaining article
-4. Creates one digest issue of the on-theme AWS What's New announcements
+2. Adds the marks made since the last run to the preferences memo
+3. Drops candidates that do not match a theme, were delivered before, whose links do not open, or that the memo says I am not interested in
+4. Creates one issue per remaining article
+5. Creates one digest issue of the on-theme AWS What's New announcements
 
 A second routine, started when an article is marked `want`, appends a longer summary to its issue ([deep-dive-design.md](deep-dive-design.md)).
 
@@ -27,6 +28,7 @@ The instruction registered in the routine is a single line. The actual steps liv
 | `want` | An article I want to read. Starts the deep dive | By hand, once |
 | `not-interested` | An article I marked as not interesting on the reader, which also closes it (since 2026-12-29) | By hand, once |
 | `stale` | An article I did not mark `want`, closed by the routine until 2026-12-29. No longer added | By hand, once |
+| `preferences` | The one issue that holds the [preferences memo](#preferences-memo). Does not have `article`, so the reader does not show it | By hand, once |
 | `aws-digest` | The daily digest of AWS What's New announcements. Also has `article`, so `want` and `not-interested` work the same way | By hand, once |
 
 - Selection trends are counted by filtering on labels. For example, count the articles marked `want` per `source:`, or see which `theme:` tends to get `not-interested`. Leave out `stale` and unmarked articles, which say nothing about interest, and digests, which hold many topics each
@@ -38,6 +40,7 @@ Labels to create first:
 gh label create article --color 0E8A16 --description "Article delivered by the routine"
 gh label create want --color 1D76DB --description "Marked to read"
 gh label create not-interested --color 6E7781 --description "Marked as not interesting on the reader"
+gh label create preferences --color C5DEF5 --description "The memo of what I like and dislike, kept by the routine"
 gh label create aws-digest --color FF9900 --description "Daily digest of AWS What's New announcements"
 gh label create theme:agent-design --color FBCA04 --description "AI agent design"
 gh label create theme:tool-design --color FBCA04 --description "Tool design"
@@ -79,7 +82,7 @@ AWS What's New publishes dozens of announcements a day (about 100 from 2026-11-1
 - Body: announcements grouped by theme, one line each with a link and a one-sentence summary
 - Kept: announcements that change how systems are designed, built or operated, on a theme
 - Dropped: region expansions, Partner Central, Marketplace, billing and pricing, minor version support
-- Duplicates: compared against the links in earlier `aws-digest` issues. Digests are left out of the article duplicate check, since they have no `URL:` line
+- Duplicates: compared against the links in the `aws-digest` issues of the last 30 days. Digests are left out of the article duplicate check, since they have no `URL:` line
 - AWS blog posts are still delivered one by one as articles. For posts from aws.amazon.com, product and feature posts on a theme are kept, unlike other sources
 
 ## Reader page
@@ -95,9 +98,40 @@ A Projects board with "Today" and "To read" views was used before the page, from
 - `not-interested` is a new label rather than a new meaning for `stale`, so that those 312 do not mix with the articles I turned down myself
 - Reading Project Status with a separate token was considered and dropped: the token would have to be stored in the cloud environment as a plain value, and I keep my secrets in 1Password
 
+## Preferences memo
+
+One issue, titled `Preferences`, holds what I like and dislike as short lines, each with the numbers of the articles it is drawn from.
+
+```markdown
+Reflected through: 2027-01-15T23:00:00Z
+
+## Drop
+
+- <a kind of article> (#412, #430, #441)
+
+## Watching
+
+- <a kind of article> (#450)
+
+## Keep
+
+- <a kind of article> (#380, #392)
+```
+
+- Each run reads the memo and only the marks made since `Reflected through`, so the cost does not grow with the number of marks. Reading every marked article on every run was the first idea, and was dropped for that reason
+- A kind moves from `Watching` to `Drop` at 3 `not-interested` articles with no similar `want`. Only `Drop` lines drop anything, and a doubtful article is kept: an extra one costs one button, while one dropped by mistake goes unnoticed
+- Unmarked articles, `stale` ones and digests are not used
+- The report of each run lists the dropped articles with the line and the numbers behind it, and what changed in the memo
+- To correct it, edit the issue: delete a line to stop it, or write one without numbers, which the routine leaves alone
+- It is an issue rather than a file in `config/` so that the routine needs no permission to commit, and I can edit it from a phone. The edit history of the issue shows what changed
+- The repository is public, so anyone can comment on the issue. Only the body is used, which only I and the routine can edit
+- A weekly job that tallies the marks was considered, but it is one more routine and reflects a mark up to a week late. Scoring by text similarity needs storage and code that 10–20 articles a day do not justify
+
 ## Detecting duplicates
 
-- Fetch every issue with the `article` label, open and closed, and compare against the URL on the first line of the body
+- List the `article` issues updated in the last 30 days, open and closed, and compare against the URL on the first line of the body
+- Until 2026-12-29 every issue was read. That grows forever, and is not needed: candidates were published in the last 48 hours, or 7 days for sites without a feed. An old article published again under a new date can come back, and is dismissed with one button
+- Up to then 8 articles were delivered twice, each on the next day, so a longer period would not have helped. The comparison is now done by a script on the exact URLs, without any backticks or brackets around them, rather than by eye
 - Skip a candidate if its URL is already there. This includes issues closed as `not-interested` or `stale`, so an article I passed on once never comes back
 
 ## Things to check first
@@ -118,4 +152,3 @@ Checks for whether the routine's environment can do the following. The first man
 ## Not decided yet
 
 - How to notice when the routine fails. At first, no articles under today's date on the reader's New tab is enough of a signal
-- How to use `not-interested` to choose articles better. The plan is a `config/preferences.md` with rules for what to drop and keep, drawn from `not-interested` and `want`, reviewed by me and read by the routine. Start once about two weeks of marks exist
