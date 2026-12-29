@@ -109,7 +109,7 @@ If one account fails, it continues with the rest and records the error with the 
 
 ## Routine
 
-A new kind of candidate in step 2 of [routine/prompt.md](../routine/prompt.md), handled by the same steps afterwards.
+A new kind of candidate in step 1 of [routine/prompt.md](../routine/prompt.md), handled by the same steps afterwards.
 
 1. **Collect**: fetch `/x/posts` with `since` set to 48 hours before the current time, the same window as RSS
 2. **Choose what to deliver for each post**:

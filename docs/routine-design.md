@@ -6,15 +6,14 @@ How to build MVP 1 of the [concept](distill-concept.md) with a Claude Code cloud
 
 The routine runs every day at 8:00 JST and does the following, in order.
 
-1. Labels `stale` and closes the earlier new articles that I did not mark `want`
-2. Collects candidates from the RSS feeds and the sites without feeds in [config/sources.yaml](../config/sources.yaml)
-3. Drops candidates that do not match a theme, were delivered before, or whose links do not open
-4. Creates one issue per remaining article
-5. Creates one digest issue of the on-theme AWS What's New announcements
+1. Collects candidates from the RSS feeds and the sites without feeds in [config/sources.yaml](../config/sources.yaml)
+2. Drops candidates that do not match a theme, were delivered before, or whose links do not open
+3. Creates one issue per remaining article
+4. Creates one digest issue of the on-theme AWS What's New announcements
 
 A second routine, started when an article is marked `want`, appends a longer summary to its issue ([deep-dive-design.md](deep-dive-design.md)).
 
-Posts from X are planned as another source of candidates in step 2, fetched by the reader's Worker ([x-design.md](x-design.md)).
+Posts from X are planned as another source of candidates in step 1, fetched by the reader's Worker ([x-design.md](x-design.md)).
 
 The instruction registered in the routine is a single line. The actual steps live in [routine/prompt.md](../routine/prompt.md), so both the steps and the themes can be changed by editing files in this repository.
 
@@ -25,19 +24,20 @@ The instruction registered in the routine is a single line. The actual steps liv
 | `article` | An article issue created by the routine. Separates them from other issues | By hand, once |
 | `theme:<slug>` | The article's theme. More than one is allowed | By hand, once. Also by hand when adding a theme |
 | `source:<host>` | The article's site, as the host name without `www.` (e.g. `source:simonwillison.net`) | By the routine, when missing |
-| `want` | An article I want to read. This is the mark the routine looks at | By hand, once |
-| `stale` | An article I did not mark `want`, closed by the routine | By hand, once |
-| `aws-digest` | The daily digest of AWS What's New announcements. Also has `article`, so `want` and `stale` work the same way | By hand, once |
+| `want` | An article I want to read. Starts the deep dive | By hand, once |
+| `not-interested` | An article I marked as not interesting on the reader, which also closes it (since 2026-12-29) | By hand, once |
+| `stale` | An article I did not mark `want`, closed by the routine until 2026-12-29. No longer added | By hand, once |
+| `aws-digest` | The daily digest of AWS What's New announcements. Also has `article`, so `want` and `not-interested` work the same way | By hand, once |
 
-- Selection trends are counted by filtering on labels. For example, count the articles marked `want` per `source:`, or see which `theme:` tends to go `stale`
+- Selection trends are counted by filtering on labels. For example, count the articles marked `want` per `source:`, or see which `theme:` tends to get `not-interested`. Leave out `stale` and unmarked articles, which say nothing about interest, and digests, which hold many topics each
 - `source:` is a host name, so it cannot tell apart writers on a site like medium.com that hosts many of them. Deal with that if it becomes a problem
 
 Labels to create first:
 
 ```bash
 gh label create article --color 0E8A16 --description "Article delivered by the routine"
-gh label create want --color 1D76DB --description "Marked to read; kept open by the routine"
-gh label create stale --color BFBFBF --description "Closed without being marked want"
+gh label create want --color 1D76DB --description "Marked to read"
+gh label create not-interested --color 6E7781 --description "Marked as not interesting on the reader"
 gh label create aws-digest --color FF9900 --description "Daily digest of AWS What's New announcements"
 gh label create theme:agent-design --color FBCA04 --description "AI agent design"
 gh label create theme:tool-design --color FBCA04 --description "Tool design"
@@ -84,21 +84,21 @@ AWS What's New publishes dozens of announcements a day (about 100 from 2026-11-1
 
 ## Reader page
 
-Articles are read and marked on a page, not on the issues or a Projects board. [app/](../app/README.md) has a page that lists the articles with their summaries and adds `want` or closes an issue with one button. It is hosted on Cloudflare Workers with GitHub sign-in so it works from a phone too; the design is in [reader-design.md](reader-design.md). It changes only labels and issue state, so the routine and the label-based tallies are unaffected.
+Articles are read and marked on a page, not on the issues or a Projects board. [app/](../app/README.md) has a page that lists the articles with their summaries and marks an article or closes its issue with one button. It is hosted on Cloudflare Workers with GitHub sign-in so it works from a phone too; the design is in [reader-design.md](reader-design.md). It changes only labels and issue state, so the routine and the label-based tallies are unaffected.
 
 A Projects board with "Today" and "To read" views was used before the page, from 2026-11-21. The page covers both views, so the board is no longer part of the design (2026-11-22). The `distill` Project still exists but nothing depends on it.
 
-## Deciding what is stale
+## Unmarked articles
 
-- Target: open issues with the `article` label that were created before the current run and have neither `want` nor `stale`
-- Action: add the `stale` label and close the issue as not planned
-- Articles marked `want` stay open until I finish reading them, so leave them alone
+- The routine never closes or labels the issues of earlier runs. An article without a mark stays open, on the reader's New tab, until I mark it
+- Until 2026-12-29 each run labeled the unmarked articles `stale` and closed them. By then 312 of 351 were `stale`, with no way to tell the ones I had no time for from the ones I did not want
+- `not-interested` is a new label rather than a new meaning for `stale`, so that those 312 do not mix with the articles I turned down myself
 - Reading Project Status with a separate token was considered and dropped: the token would have to be stored in the cloud environment as a plain value, and I keep my secrets in 1Password
 
 ## Detecting duplicates
 
 - Fetch every issue with the `article` label, open and closed, and compare against the URL on the first line of the body
-- Skip a candidate if its URL is already there. This includes issues closed as `stale`, so an article I passed on once never comes back
+- Skip a candidate if its URL is already there. This includes issues closed as `not-interested` or `stale`, so an article I passed on once never comes back
 
 ## Things to check first
 
@@ -106,7 +106,7 @@ Checks for whether the routine's environment can do the following. The first man
 
 1. Create issues and labels in the distill repository
    - Works: the routine uses the GitHub MCP tools (`mcp__github__*`), not `gh`. The second run on 2026-11-21 created #2 with all its labels, including a new `source:datadoghq.com` label
-2. Read the Status of Project items. Needed to decide what is stale
+2. Read the Status of Project items. Needed at the time to decide what to close as stale
    - Cannot: a one-off check on 2026-11-21 found no Projects tools among the routine's GitHub tools. Switched to the `want` label
 3. Fetch RSS feeds and article pages (no network restrictions)
    - Works after switching the Default environment to full network access. Before that, most feed hosts failed DNS. Search results point to arbitrary hosts, so an allowlist is not enough
@@ -117,4 +117,5 @@ Checks for whether the routine's environment can do the following. The first man
 
 ## Not decided yet
 
-- How to notice when the routine fails. At first, an empty "新着" tab on the reader page is enough of a signal
+- How to notice when the routine fails. At first, no articles under today's date on the reader's New tab is enough of a signal
+- How to use `not-interested` to choose articles better. The plan is a `config/preferences.md` with rules for what to drop and keep, drawn from `not-interested` and `want`, reviewed by me and read by the routine. Start once about two weeks of marks exist

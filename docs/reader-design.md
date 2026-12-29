@@ -73,6 +73,8 @@ All routes need a valid session, except the sign-in routes and the static files.
 | `POST /api/issues/:n/unwant` | Remove `want` |
 | `POST /api/issues/:n/done` | Close as completed |
 | `POST /api/issues/:n/reopen` | Reopen |
+| `POST /api/issues/:n/dismiss` | Add `not-interested`, remove `want` and close as not planned, in one request to GitHub |
+| `POST /api/issues/:n/restore` | Undo `dismiss`: remove `not-interested` and reopen |
 | `GET /api/issues/:n/chat` | The questions and answers about the article ([chat-design.md](chat-design.md)) |
 | `POST /api/issues/:n/chat` | Post a question as a comment |
 
@@ -81,7 +83,7 @@ The Worker parses the issue bodies into cards, as the local server did, and read
 ## Security
 
 - **Allowed account**: the Worker checks the login at sign-in and keeps it in the session
-- **Allowed operations**: the API only changes issues in `REPO` that have the `article` label, and only the four actions above, plus posting a question comment ([chat-design.md](chat-design.md)). There is no generic proxy to the GitHub API
+- **Allowed operations**: the API only changes issues in `REPO` that have the `article` label, and only the six actions above, plus posting a question comment ([chat-design.md](chat-design.md)). There is no generic proxy to the GitHub API
 - **Cross-site requests**: the session cookie is `Secure`, `HttpOnly` and `SameSite=Lax`. Changes are `POST` only and also need an `Origin` header equal to the Worker's own origin
 - **Untrusted text**: issue text comes from third-party articles, so the page only ever inserts it as text, never as HTML. Links are kept only when they are `http` or `https`
 - **Headers** on every response:
@@ -96,13 +98,14 @@ The same as the first version, plus sign-in.
 
 | Tab | Shows | Buttons |
 |---|---|---|
-| 新着 | Open `article` issues without `want` | Heart: add `want` |
+| New | Open `article` issues without `want`, by day of delivery | Cross: add `not-interested` and close as not planned / heart: add `want` |
 | Heart (読みたい) | Open issues with `want` | Check: close as completed / filled heart: remove `want` |
 | Check (読んだ) | Issues with `want` closed as completed, the latest 50 | Filled check: reopen |
 
 - Each article is a card with its source, date, title (linked to the article), themes and summary. Pressing a card opens the article's page (`#/issue/<n>`), which also shows the deep dive the deep-dive routine writes; the card is marked when the deep dive is there or still being written ([deep-dive-design.md](deep-dive-design.md)). The AWS digest shows its announcements as links grouped by theme
 - A "Read with Claude" link on each card opened claude.ai with a prompt about the article, from 2026-12-05. claude.ai ignores `?q=` on project pages, so it ended up copying the prompt for me to paste. It was removed the same day, once the deep dive gave the summary without any step by hand
 - Every button can be undone from the message that appears afterwards
+- The cross was added on 2026-12-29, when the routine stopped closing unmarked articles. New now keeps every article until it is marked, so it is split by day of delivery, latest first. Dismissed articles are in no tab: once the message is gone, bring one back by removing the label and reopening the issue on GitHub
 - Without a session, the page shows only the sign-in button. The header shows the signed-in login and a sign-out button
 - It can be added to a phone's home screen (a web app manifest and an icon)
 
