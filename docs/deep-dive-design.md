@@ -89,7 +89,7 @@ Created on 2026-12-05 as `distill: write deep dives for want` (`trig_01SwJhsWyzd
 |---|---|---|
 | Starts | 23:00 UTC every day | GitHub `issues.labeled` on this repository, with `want` in the labels |
 | Instruction | `Follow routine/prompt.md in this repository.` | `Follow routine/deep-dive.md in this repository.` |
-| Environment, model, tools | | The same as the daily routine |
+| Environment, model, tools | | The same as the daily routine, except the model: Claude Opus 5.6 (since 2026-12-29) |
 
 It changes only the bodies of `article` issues with `want`, and never labels, closes or creates issues, so it cannot fire itself again: editing a body sends `issues.edited`, not `issues.labeled`.
 
