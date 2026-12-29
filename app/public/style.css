@@ -540,8 +540,8 @@ button { font: inherit; color: inherit; }
 .heart:hover, .heart[aria-pressed="true"] { color: var(--heart); }
 .heart[aria-pressed="true"] svg { fill: currentColor; }
 
-/* Thumbs down: not interested */
-.thumbdown:hover { color: var(--text); }
+/* Trash can: not interested */
+.trash:hover { color: var(--text); }
 
 /* Check: read. Filled, it is a solid accent circle with a dark tick. */
 .check:hover { color: var(--accent-ink); }
