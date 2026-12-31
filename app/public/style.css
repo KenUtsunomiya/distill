@@ -1,64 +1,3 @@
-:root {
-  /* Palette H3 (勿忘草), chosen 2026-11-22. The accent is light, so text on it is dark navy,
-     and accent-coloured text uses the deeper --accent-ink for contrast. */
-  --bg: #f0f9fc;
-  --surface: #ffffff;
-  --text: #152029;
-  --muted: #5b6c77;
-  --faint: #cfe9f3;
-  --accent: #5bb8dc;
-  --accent-text: #0b2430;
-  --accent-ink: #1f6f8f;
-  --accent-soft: #d9f0f9;
-  --chip: #d9f0f9;
-  /* Claude's answers in the chat: 藤 (wisteria), chosen 2026-12-06 from five candidates. */
-  --answer: #eeecfa;
-  --heart: #e2457a;
-  --title: #1f6585;
-  --shadow: 0 1px 2px rgba(21, 32, 41, 0.04), 0 4px 16px rgba(21, 32, 41, 0.05);
-  color-scheme: light;
-}
-
-/* Dark: follows the system unless the toggle forced light (data-theme="light"),
-   and always applies when the toggle forced dark. Keep the two blocks identical. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f171b;
-    --surface: #182329;
-    --text: #e1edf2;
-    --muted: #92a6b1;
-    --faint: #253840;
-    --accent: #a9e1f5;
-    --accent-text: #0a2230;
-    --accent-ink: #a9e1f5;
-    --accent-soft: #1f343e;
-    --chip: #1f343e;
-    --answer: #272a40;
-    --heart: #ff8db0;
-    --title: #a9e1f5;
-    --shadow: none;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #0f171b;
-  --surface: #182329;
-  --text: #e1edf2;
-  --muted: #92a6b1;
-  --faint: #253840;
-  --accent: #a9e1f5;
-  --accent-text: #0a2230;
-  --accent-ink: #a9e1f5;
-  --accent-soft: #1f343e;
-  --chip: #1f343e;
-  --answer: #272a40;
-  --heart: #ff8db0;
-  --title: #a9e1f5;
-  --shadow: none;
-  color-scheme: dark;
-}
-
 * { box-sizing: border-box; }
 
 [hidden] { display: none !important; }
@@ -403,6 +342,17 @@ button { font: inherit; color: inherit; }
 .dd-q li { background: var(--bg); border-radius: 10px; padding: 12px 14px; }
 .dd-q li::before { content: "Q" counter(dd); font-weight: 700; color: var(--accent-ink); }
 
+/* A figure in a deep dive or an answer: a sandboxed frame (figure.js), as tall as its content. */
+.figure {
+  display: block;
+  width: 100%;
+  height: 0;
+  margin: 4px 0 20px;
+  border: 1px solid var(--faint);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
 .deep-dive-pending { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--faint); font-size: 14px; color: var(--muted); }
 
 /* Chat about the article (docs/chat-design.md), in its own pane. Answers use the deep dive's lists. */
@@ -466,6 +416,8 @@ button { font: inherit; color: inherit; }
   letter-spacing: 0.02em;
   font-feature-settings: normal;
 }
+/* The bubble fits its text, but a figure has no width of its own to fit. */
+.turn-a:has(.figure) { width: 100%; }
 .turn-a p { margin: 0 0 12px; }
 .turn-a > :last-child { margin-bottom: 0; }
 .turn-a h3 { margin: 16px 0 6px; font-size: 16.5px; font-weight: 600; color: var(--accent-ink); }

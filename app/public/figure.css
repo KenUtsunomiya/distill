@@ -1,0 +1,30 @@
+/* Base styles for figures. What a figure can rely on is listed in routine/figure.md. */
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: "IBM Plex Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* Its height is the frame's. A figure too wide for the screen scrolls sideways in it. */
+#content { display: flow-root; padding: 16px; overflow-x: auto; }
+
+figure { margin: 0; }
+figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+/* Not much wider than its viewBox (routine/figure.md), so its text stays near the size of the rest. */
+svg { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; }
+svg text { font-family: inherit; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--faint); text-align: left; vertical-align: top; }
+th { font-weight: 600; color: var(--accent-ink); }

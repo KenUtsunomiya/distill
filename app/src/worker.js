@@ -47,15 +47,25 @@ function cookie(name, value, maxAge) {
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+    "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; " +
     "manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
 };
 
-function withSecurityHeaders(response) {
+// The frame that shows figures (public/figure.html). Their HTML is written from
+// third-party articles, so the frame has an origin of its own (sandbox), can
+// load nothing from other sites, and runs no script but figure.js.
+const FIGURE_CSP =
+  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; " +
+  "frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts";
+
+function withSecurityHeaders(response, pathname) {
   const res = new Response(response.body, response);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
+  if (pathname === "/figure") res.headers.set("Content-Security-Policy", FIGURE_CSP);
+  // Fonts are fetched with CORS, and the frame's origin is not this one.
+  if (pathname.startsWith("/fonts/")) res.headers.set("Access-Control-Allow-Origin", "*");
   return res;
 }
 
@@ -145,7 +155,7 @@ async function callback(request, env) {
 }
 
 function signInError(message, setCookie) {
-  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>distill</title><link rel="stylesheet" href="/style.css"><main class="page"><p class="error">${message}</p><p class="empty"><a href="/">Back</a></p></main>`;
+  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>distill</title><link rel="stylesheet" href="/palette.css"><link rel="stylesheet" href="/style.css"><main class="page"><p class="error">${message}</p><p class="empty"><a href="/">Back</a></p></main>`;
   return new Response(page, {
     status: 403,
     headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": setCookie, "Cache-Control": "no-store" },
@@ -461,6 +471,6 @@ async function route(request, env) {
 
 export default {
   async fetch(request, env) {
-    return withSecurityHeaders(await route(request, env));
+    return withSecurityHeaders(await route(request, env), new URL(request.url).pathname);
   },
 };

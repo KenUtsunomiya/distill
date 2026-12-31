@@ -5,7 +5,7 @@ A page for reading the article issues the routine delivers and marking them with
 ## Files
 
 - `src/worker.js`: the Worker. Sign-in, sessions in KV, and the API the page calls
-- `public/`: the page, its styles, the icon and the web app manifest
+- `public/`: the page, its styles, the icon and the web app manifest. `figure.html`, `figure.js` and `figure.css` are the sandboxed frame that shows figures ([design](../docs/reader-design.md#figures))
 - `eslint.config.js`: lint rules
 - `wrangler.jsonc`: Worker settings, the source of truth for Cloudflare. The GitHub App's client id and the KV namespace id go here
 
