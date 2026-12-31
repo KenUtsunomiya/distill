@@ -59,7 +59,7 @@ After the routine answers:
 
 - The first line marks the comment as a turn. Comments without it, such as ones I write on GitHub, are left alone and not shown as turns
 - A turn is waiting while it has no `### Answer` line
-- The answer is in Japanese, and uses only paragraphs and `-` bullets, like the deep dive, so the reader can show it as text
+- The answer is in Japanese, and uses only paragraphs and `-` bullets, like the deep dive, so the reader can show it as text. Since 2026-12-31 it may also have a figure, when I ask for one or the answer is easier to see than to read ([figures](reader-design.md#figures))
 - Later, a question can start with a `>` quote of a sentence I selected in the deep dive
 
 ## Reader
@@ -71,7 +71,7 @@ After the routine answers:
 - The list's cards show the number of questions asked about each article, as a speech bubble and a count beside the deep-dive mark, when there is at least one (2026-12-14). The views count the turns from one listing of the repository's comments since the oldest issue in the view with comments, rather than the issues' comment counts, which include other people's comments
 - `POST /api/issues/:n/chat` posts a question. Only on `article` issues, up to 2000 characters. Heading marks (`#`) at the start of a line are dropped, so a question cannot break the format
 - While a turn is waiting, the page reloads the turns every 5 seconds, up to 2 minutes, and shows "Writing an answer…". The box keeps what I am typing while the page re-renders
-- The text is untrusted, so it is inserted as text, never as HTML, as everywhere on the reader
+- The text is untrusted, so it is inserted as text, never as HTML, as everywhere on the reader. The HTML of a figure is shown only inside a sandboxed frame
 - The GitHub App already has Issues read and write, which covers comments. No new permission
 
 ## How it answers

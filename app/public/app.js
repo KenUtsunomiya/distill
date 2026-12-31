@@ -1,5 +1,6 @@
 // Page logic for the distill reader. All text from issues is untrusted (it is
 // written from third-party articles), so it is only ever set as textContent.
+// The one exception, the HTML of figures, goes to a sandboxed frame (figure.js).
 
 const views = ["today", "toread", "done"];
 const articles = (n) => `${n} ${n === 1 ? "article" : "articles"}`;
@@ -210,8 +211,9 @@ function buttonsFor(card, el) {
 }
 
 // The deep dive is written by a routine started when the article is marked
-// want. It is untrusted text with only "### " headings, "- " bullets and
-// paragraphs, so it is built into elements as text, never parsed as HTML.
+// want. It is untrusted text with only "### " headings, "- " bullets,
+// paragraphs and ```html figures. All but the figures is built into elements as
+// text, never parsed as HTML.
 // Lists take their form from their section: the three lines numbered (and the
 // key points of deep dives written before 2026-12-20), questions as Q cards,
 // dots elsewhere. Chosen on 2026-12-06 (docs/deep-dive-design.md).
@@ -226,12 +228,26 @@ function deepDiveBody(text) {
   let section = null;
   let list = null;
   let para = [];
+  let figure = null; // the lines of the figure being read
   const flushPara = () => {
     if (para.length) out.push(h("p", {}, para.join(" ")));
     para = [];
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
+    if (figure) {
+      if (line === "```") {
+        out.push(figureFrame(figure.join("\n")));
+        figure = null;
+      } else figure.push(raw);
+      continue;
+    }
+    if (line === "```html") {
+      flushPara();
+      list = null;
+      figure = [];
+      continue;
+    }
     if (line.startsWith("- ")) {
       flushPara();
       if (!list) out.push((list = deepDiveList(section)));
@@ -247,8 +263,53 @@ function deepDiveBody(text) {
     } else para.push(line);
   }
   flushPara();
+  // A figure that was never closed.
+  if (figure) out.push(figureFrame(figure.join("\n")));
   return out;
 }
+
+// ---- Figures (routine/figure.md) ----
+
+// Each figure is a frame of /figure, which has a separate origin and a strict
+// CSP. The frame asks for its HTML when it loads, which is again each time it is
+// moved in the page, and reports the height of its content.
+const MAX_FIGURE_HEIGHT = 3000;
+const figureHtml = new WeakMap();
+// The last height of each figure, so that rendering it again does not make the page jump.
+const figureHeights = new Map();
+
+function figureFrame(html) {
+  const frame = h("iframe", { class: "figure", src: "/figure", sandbox: "allow-scripts", title: "Figure" });
+  figureHtml.set(frame, html);
+  if (figureHeights.has(html)) frame.style.height = `${figureHeights.get(html)}px`;
+  return frame;
+}
+
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const currentTheme = () => document.documentElement.dataset.theme ?? (systemDark.matches ? "dark" : "light");
+
+// The frame's origin is opaque, so "*" is the only target that reaches it.
+function sendFigureTheme() {
+  for (const frame of document.querySelectorAll("iframe.figure")) frame.contentWindow.postMessage({ theme: currentTheme() }, "*");
+}
+systemDark.addEventListener("change", sendFigureTheme);
+new MutationObserver(sendFigureTheme).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
+window.addEventListener("message", (e) => {
+  const frame = [...document.querySelectorAll("iframe.figure")].find((f) => f.contentWindow === e.source);
+  if (!frame) return;
+  const html = figureHtml.get(frame);
+  if (e.data?.ready) frame.contentWindow.postMessage({ html, theme: currentTheme() }, "*");
+  const height = Number(e.data?.height);
+  if (!(height > 0)) return;
+  // The chat follows its newest turn, so keep it at the bottom when a figure there grows.
+  const box = frame.closest(".chat-turns");
+  const follow = box && atBottom(box);
+  const px = Math.min(Math.ceil(height), MAX_FIGURE_HEIGHT) + 2; // 2 for the border
+  figureHeights.set(html, px);
+  frame.style.height = `${px}px`;
+  if (follow) box.scrollTop = box.scrollHeight;
+});
 
 // A document icon in the card's top-right corner: filled when the deep dive is
 // there, dashed while it is being written (only articles marked want get one).
@@ -514,14 +575,30 @@ async function ask(input, send, status) {
   }
 }
 
+const atBottom = (box) => box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+
 function renderChat({ scroll = false } = {}) {
   const box = chat.el?.querySelector(".chat-turns");
   if (!box) return;
-  if (chat.error) return box.replaceChildren(h("p", { class: "error" }, `Could not load: ${chat.error}`));
+  if (chat.error) {
+    delete box.dataset.turns;
+    return box.replaceChildren(h("p", { class: "error" }, `Could not load: ${chat.error}`));
+  }
   // With no turns yet the pane shows only the form: its placeholder says what to do.
   if (!chat.turns?.length) return box.replaceChildren();
-  const before = box.textContent;
-  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  // Polling mostly brings the same turns. Rendering them again would reload their figures.
+  const key = JSON.stringify(chat.turns);
+  const changed = box.dataset.turns !== key;
+  const follow = scroll || (changed && atBottom(box));
+  if (changed) {
+    box.dataset.turns = key;
+    renderTurns(box);
+  }
+  // Follow new turns and answers in the pane, unless I scrolled up to read an earlier one.
+  if (follow) box.scrollTop = box.scrollHeight;
+}
+
+function renderTurns(box) {
   box.replaceChildren(
     ...chat.turns.map((t) =>
       h(
@@ -534,8 +611,6 @@ function renderChat({ scroll = false } = {}) {
       ),
     ),
   );
-  // Follow new turns and answers in the pane, unless I scrolled up to read an earlier one.
-  if (scroll || (atBottom && box.textContent !== before)) box.scrollTop = box.scrollHeight;
 }
 
 // While a question has no answer, reload the turns every 5 seconds, for up to 2 minutes.

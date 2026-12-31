@@ -6,6 +6,6 @@ export default [
   js.configs.recommended,
   { files: ["src/**/*.js"], languageOptions: { globals: globals.serviceworker } },
   { files: ["public/**/*.js"], languageOptions: { globals: globals.browser } },
-  // Loaded as a classic script in <head>, not as a module.
-  { files: ["public/theme.js"], languageOptions: { sourceType: "script" } },
+  // Loaded as classic scripts, not as modules.
+  { files: ["public/theme.js", "public/figure.js"], languageOptions: { sourceType: "script" } },
 ];

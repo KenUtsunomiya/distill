@@ -85,12 +85,23 @@ The Worker parses the issue bodies into cards, as the local server did, and read
 - **Allowed account**: the Worker checks the login at sign-in and keeps it in the session
 - **Allowed operations**: the API only changes issues in `REPO` that have the `article` label, and only the six actions above, plus posting a question comment ([chat-design.md](chat-design.md)). There is no generic proxy to the GitHub API
 - **Cross-site requests**: the session cookie is `Secure`, `HttpOnly` and `SameSite=Lax`. Changes are `POST` only and also need an `Origin` header equal to the Worker's own origin
-- **Untrusted text**: issue text comes from third-party articles, so the page only ever inserts it as text, never as HTML. Links are kept only when they are `http` or `https`
-- **Headers** on every response:
-  - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
+- **Untrusted text**: issue text comes from third-party articles, so the page only ever inserts it as text, never as HTML, except for [figures](#figures), which are shown in a sandboxed frame. Links are kept only when they are `http` or `https`
+- **Headers** on every response (`/figure` has its own policy, see [Figures](#figures)):
+  - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
   - `X-Content-Type-Options: nosniff`
   - `Referrer-Policy: no-referrer`
 - No third-party scripts, styles or fonts. The font, IBM Plex Sans JP (chosen 2026-12-06 from eight candidates), is served from `app/public/fonts`: weights 400, 500 and 600 from `@fontsource/ibm-plex-sans-jp`, split by unicode-range, so a page loads only the pieces it needs (about 440KB for an article page, once)
+
+## Figures
+
+A deep dive or an answer can hold figures (2026-12-31), written by the routines as HTML in an ` ```html ` block, by the rules in [routine/figure.md](../routine/figure.md). On GitHub the block shows as source.
+
+The HTML is written from third-party articles, so it never enters the page. Each figure is an `<iframe sandbox="allow-scripts">` of `/figure`, an empty page that gets the HTML by `postMessage` and reports the height of its content back:
+
+- The sandbox gives the frame an origin of its own, so nothing in it can reach the page, the session cookie or the API
+- Its policy is `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts`. The only script that runs is `figure.js`; scripts and event handlers in the figure do not, and it cannot load anything from other sites
+- `srcdoc` was not used, because such a frame inherits the page's policy, which forbids the inline styles figures need. A sanitizer on the page was the other candidate, but it would have to be kept complete, and the figure's styles could still reach the rest of the page
+- The frame shares the page's colours (`palette.css`) and font, and follows the light and dark toggle. `/fonts/` allows any origin for this, since fonts are fetched with CORS
 
 ## Screens
 
