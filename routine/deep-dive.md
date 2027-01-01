@@ -38,15 +38,11 @@ For each issue, oldest first:
 
    ### Background
 
-   <1–2 short paragraphs. What do people do today, and where does that stop working?>
+   <1–2 short paragraphs. What do they need to know first to follow the rest: the terms, and how things are done today?>
 
    ### Why it matters
 
-   - <2–3 bullets, strongest first, each one whole argument. What goes wrong without it, and what is different with it? When is it not worth it, if the article says?>
-
-   ### How it relates to the themes
-
-   <1 short paragraph. What does it change for someone who builds or runs systems in these areas? The themes are the issue's `theme:` labels, named in [config/sources.yaml](../config/sources.yaml)>
+   - <2–3 bullets, strongest first, each one whole argument. In what situation in the systems they run would it help, and what would go wrong there without it? When do they not need it, if the article gives grounds to say?>
 
    ### Questions to think about
 
