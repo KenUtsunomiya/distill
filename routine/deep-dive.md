@@ -23,59 +23,44 @@ For each issue, oldest first:
 1. Take the URL from the `URL:` line at the top of the body
 2. Fetch the article. If WebFetch returns only navigation or cuts off before the body, fetch the HTML with `curl` and extract the text of the `<article>` or `<main>` element with `python3`
 3. If the article body cannot be read, skip the issue and say so in the report. Do not write from the title or the summary alone
-4. Write the section below, in Japanese, from the article itself. The themes are the issue's `theme:` labels, with their names in [config/sources.yaml](../config/sources.yaml)
+4. Read [deep-dive-example.md](deep-dive-example.md), then write the section in Japanese, from the article itself
+
+   **The reader** is one engineer who knows the basics of Kubernetes, AWS, observability and AI agents. They have not read the article, and do not know the products or ideas it introduces. After reading the section alone, they can say what the thing is, who runs or uses it and where, and what changes because of it, and can decide whether it is worth their time. Write as you would explain it to this colleague in conversation: about the thing itself, not about the article.
+
+   Each part answers a question the reader has:
 
    ```markdown
    ## Deep dive
 
    ### In three lines
 
-   - <exactly 3 bullets that together tell the content: what is new or claimed, how it works, and the result. Read alone, the three should tell the whole story. Leave costs and limits to 「Why it matters」>
+   - <3 bullets. What is it, how does it work, and what comes of it?>
 
    ### Background
 
-   <1–2 paragraphs of at most 2 sentences each: the problem being solved and the context needed to follow it>
+   <1–2 short paragraphs. What do people do today, and where does that stop working?>
 
    ### Why it matters
 
-   - <2–3 bullets, each a complete argument for why a practitioner should care; see 「Why it matters」 below>
+   - <2–3 bullets, strongest first, each one whole argument. What goes wrong without it, and what is different with it? When is it not worth it, if the article says?>
 
    ### How it relates to the themes
 
-   <1 paragraph of at most 2 sentences: what it means for the issue's themes, and how it connects to the practice of building and operating such systems>
+   <1 short paragraph. What does it change for someone who builds or runs systems in these areas? The themes are the issue's `theme:` labels, named in [config/sources.yaml](../config/sources.yaml)>
 
    ### Questions to think about
 
-   - <2–3 questions worth discussing to understand the subject more deeply, one question each>
+   - <2–3 bullets. What would be worth discussing with a colleague next?>
    ```
 
-   Use only `###` headings, `-` bullets and plain paragraphs: no tables, code blocks, images, links or HTML, except for a figure. The reader shows this text as is
+   The example shows the depth and the voice to aim for. Do not copy its wording or its line of argument.
 
-   Add one figure when the subject has a shape that is easier to see than to read: how parts connect, the order of steps, what changes from before to after, or numbers to compare. Most often it belongs at the end of 「Background」. Never put one between the bullets of a list. If the text alone is clear, leave it out: a figure that only repeats the bullets in boxes is not worth the space. Read [figure.md](figure.md) for how to write one, and take everything in it from the article
+   Two things are fixed:
 
-   「Why it matters」 is the section I use to decide whether the subject is worth my time. It is about the tool, technique, finding or idea the article covers, not about the article. Before writing it, work out for yourself: what do people do today without this, what goes wrong or costs them when they do, and what do they now do differently? Then write it so that:
+   - **Facts**: every claim comes from the article or follows directly from it. Invent no numbers, and do not present someone's hopes or opinions as results: name who holds them. Common knowledge may be used to explain a term
+   - **Format**: the reader page shows the text as is, so use only the `###` headings above, `-` bullets and plain paragraphs, in the plain style (だ・である): no tables, code blocks, images, links or HTML. The one exception is a single figure, when the subject has a shape that is easier to see than to read. Follow [figure.md](figure.md), and never put it between the bullets of a list
 
-   - Each bullet carries one argument from start to end, in as many sentences as it needs: the situation and what goes wrong in it, then what changes. Never split one argument over several bullets
-   - The first bullet is the strongest reason. The others give different reasons, not further examples of the first. Two good bullets are better than three with a weak one
-   - It argues from consequences, not features. 「〜と書ける」「〜に対応する」 only says what the thing does: go on to what that prevents, saves or makes possible, in a concrete scene from the article
-   - A tip or pitfall in using the thing is not a reason it matters. Leave it out, or use it in 「Questions to think about」
-   - It repeats nothing from 「In three lines」 or 「Background」. If a bullet would fit there, it is a description, so rewrite or drop it
-   - If the article states a cost or limit that decides who should use the thing, the last bullet says when it pays off and when what people use today is enough
-   - Every claim comes from the article or follows directly from it. Do not invent numbers, or present the author's hopes as results. If the article gives little reason to care, say so plainly in one bullet
-
-   In every section, write about the subject itself and never about the article. Do not mention the article, the post, its author or its examples as such: no 「記事は〜と述べる」「記事の例では」「本記事では」「〜を紹介している」「筆者は」. State the content directly: not 「制御レイヤーを置くのが最善だと記事は述べる」 but 「制御レイヤーを置けば、許可する操作を絞れる」. When a claim is only someone's view or result, name who holds it, such as 「AWS は〜とみている」
-
-   Leave out numbers and details that support no point in any section, such as counts of features or default settings
-
-   Write so it reads easily on a phone:
-
-   - There is no character limit. Never cut the reasoning or split a point to make it shorter. Cut what the reader does not need instead
-   - One point per bullet
-   - Short sentences. End one sentence and start the next instead of chaining clauses with 「〜し、〜して、〜ため」
-   - Concrete words over abstract ones: name the thing, the number or the example instead of 「実践的な答え」「基本である」
-   - Write in the plain style (だ・である)
-
-5. Check the section against the rules above, above all the number of bullets in 「Why it matters」, whether each one answers "so what?", whether a figure, if there is one, follows [figure.md](figure.md), and whether any sentence in any section talks about the article instead of its subject, and rewrite what fails
+5. Read the section from the top as the reader, who has only this text. Wherever they would stop and ask 「それは何？」「誰がどこで使うの？」「だから何？」, rewrite. Then check the facts against the article
 6. Fetch the issue again. If its body now has `## Deep dive` (another run wrote it), skip it. Otherwise set the body to the current body, a blank line, and the section. Keep everything already in the body unchanged. Add nothing after the section: no horizontal rule, signature or "Generated by" line
 
 ### 3. Report
