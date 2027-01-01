@@ -77,6 +77,7 @@ Appended to the end of the issue body, after `## Summary`:
 - All character limits (60 a bullet, about 50 a sentence) were removed on 2026-12-29: they made the routine cut reasoning to fit. The number of bullets keeps the text short instead
 - 「Background」 comes before 「Why it matters」 since 2026-12-29, so the problem is known before the reasons. The first run with the new rules, on #390, repeated the costs in both 「In three lines」 and 「Why it matters」 and gave a pitfall in writing policies as a reason, so costs now go only in 「Why it matters」 and tips are not reasons
 - The text is about the subject, never about the article (「記事は述べる」「記事の例では」), since 2026-12-29. A view or result that belongs to someone is given to them by name, such as AWS, not to the article
+- The writing rules were replaced on 2027-01-01 by a description of the reader, a question for each part, and one [example](../routine/deep-dive-example.md). Each complaint had added a rule, and the text still failed in ways no rule named: #432 opened with 「メモリとコード索引の MCP サーバー」, a literal translation that did not say what the thing was or who runs it, and #437 never said what AWS Quick is. Only the facts and the format are still rules. When a deep dive reads badly, fix the description of the reader or the example, and do not add a rule
 - The text is untrusted, so the page builds headings, lists and paragraphs from it as text, never as HTML. The HTML of a figure is shown only inside a sandboxed frame
 - The summary is now read up to the next `##` heading, so it no longer takes in the deep dive
 
